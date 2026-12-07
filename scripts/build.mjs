@@ -1,54 +1,49 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { root, readJson, readText, writeJson, stableUuid, orderedEntries, toBlock, toRegex } from './lib.mjs';
 
-export function compile(manifest = readJson('manifest.json')) {
-  const ordered = orderedEntries(manifest);
-  let group = null;
-  const blocks = ordered.map(({ entry, enabled }) => {
-    const block = toBlock(entry, readText(entry.file), enabled, group);
-    if (block.marker === 'category') group = block.id;
-    return block;
-  });
-  const s = manifest.settings;
+export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const outputs = { loom: 'dist/Fleuriste.loom.json', regex: 'dist/Fleuriste.regex.json' };
+export const readJson = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+export const serialize = value => JSON.stringify(value, null, 2) + '\n';
+
+const REPOSITORY = 'cLonata/Lumiverse-Fleuriste';
+
+// Context markers are host-filled insertion points: no authored text, always locked,
+// system-role and placed before history. Authored blocks will add their own source files.
+const markerBlock = ({ id, name, marker }) => ({
+  id, name, content: '', role: 'system', enabled: true, position: 'pre_history', depth: 0,
+  marker, isLocked: true, color: null, injectionTrigger: [], group: null, categoryMode: null,
+});
+
+export function compile(m = readJson('manifest.json')) {
   const loom = {
-    id:stableUuid('fleuriste:loom'), name:manifest.name,
-    description:manifest.description, coverUrl:manifest.coverUrl,
-    presetVersion:manifest.version, lumihubMeta:null, passthroughMetadata:{},
-    schemaVersion:1, createdAt:0, updatedAt:0, blocks,
-    source:{ type:'fleuriste', slug:null, importedVersion:manifest.upstream.revision, importedName:manifest.upstream.name, importedAt:0 },
-    isDefault:false,
-    samplerOverrides:{ enabled:false, maxTokens:s.openai_max_tokens, contextSize:s.openai_max_context,
-      temperature:s.temperature, topP:s.top_p, minP:s.min_p, topK:s.top_k,
-      frequencyPenalty:s.frequency_penalty, presencePenalty:s.presence_penalty,
-      repetitionPenalty:s.repetition_penalty, streaming:s.stream_openai },
-    customBody:{ enabled:false, rawJson:'{}' },
-    promptBehavior:{ continueNudge:s.continue_nudge_prompt, emptySendNudge:s.empty_send_nudge_prompt,
-      impersonationPrompt:s.impersonation_prompt, groupNudge:s.group_nudge_prompt,
-      newChatPrompt:s.new_chat_prompt, newGroupChatPrompt:s.new_group_chat_prompt,
-      sendIfEmpty:s.send_if_empty },
-    completionSettings:{ assistantPrefill:s.assistant_prefill, reasoningPrefill:'', assistantImpersonation:s.assistant_impersonation,
-      continuePrefill:s.continue_prefill, continuePostfix:s.continue_postfix, namesBehavior:s.names_behavior,
-      squashSystemMessages:s.squash_system_messages, useSystemPrompt:s.use_sysprompt,
-      enableWebSearch:s.enable_web_search, sendInlineMedia:s.media_inlining,
-      enableFunctionCalling:s.function_calling, includeUsage:false },
-    advancedSettings:{ seed:s.seed, customStopStrings:[], collapseMessages:false, trimIncompleteWords:false },
-    modelProfiles:{}, lastProfileKey:null, promptVariables:{},
+    id: m.id, name: m.name, description: m.description,
+    coverUrl: `https://raw.githubusercontent.com/${REPOSITORY}/main/${m.cover}`,
+    presetVersion: m.version, lumihubMeta: null, passthroughMetadata: {},
+    schemaVersion: 1, createdAt: 0, updatedAt: 0,
+    blocks: m.markers.map(markerBlock),
+    source: { type: 'fleuriste', slug: null, importedVersion: null, importedName: null, importedAt: 0 },
+    isDefault: false,
+    samplerOverrides: m.samplerOverrides,
+    customBody: { enabled: false, rawJson: '{}' },
+    promptBehavior: { continueNudge: '', emptySendNudge: '', impersonationPrompt: '', groupNudge: '',
+      newChatPrompt: '', newGroupChatPrompt: '', sendIfEmpty: '' },
+    completionSettings: { assistantPrefill: '', reasoningPrefill: '', assistantImpersonation: '',
+      continuePrefill: false, continuePostfix: '', namesBehavior: 0, squashSystemMessages: false,
+      useSystemPrompt: false, enableWebSearch: false, sendInlineMedia: false,
+      enableFunctionCalling: false, includeUsage: false, ...m.completionSettings },
+    advancedSettings: { seed: -1, customStopStrings: [], collapseMessages: false, trimIncompleteWords: false },
+    modelProfiles: {}, lastProfileKey: null, promptVariables: {},
   };
-  const regex = { version:1, type:'lumiverse_regex_scripts',
-    scripts:manifest.regex.map((entry,index) => toRegex(entry, readJson(entry.file), index)), exported_at:0 };
+  const regex = { version: 1, type: 'lumiverse_regex_scripts', scripts: [], exported_at: 0 };
   return { loom, regex };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const manifest = readJson('manifest.json');
-  const { loom, regex } = compile(manifest);
-  fs.mkdirSync(path.join(root, 'dist'), { recursive:true });
-  for (const file of fs.readdirSync(path.join(root,'dist'))) if (file.endsWith('.json') && !Object.values(manifest.output).some(x => path.basename(x) === file)) fs.rmSync(path.join(root,'dist',file));
-  writeJson(manifest.output.loom, loom);
-  const regexPath = path.join(root, manifest.output.regex);
-  const regexJson = JSON.stringify(regex, null, 2) + '\n';
-  if (!fs.existsSync(regexPath) || fs.readFileSync(regexPath, 'utf8') !== regexJson) writeJson(manifest.output.regex, regex);
+  const { loom, regex } = compile();
+  fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
+  fs.writeFileSync(path.join(root, outputs.loom), serialize(loom));
+  fs.writeFileSync(path.join(root, outputs.regex), serialize(regex));
   console.log(`Built ${loom.blocks.length} Loom blocks and ${regex.scripts.length} regex scripts`);
 }

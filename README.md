@@ -1,38 +1,22 @@
 # Fleuriste
 
-Fleuriste is a modular prompt project at version 0.1.0. Its approved fresh canvas contains eight host-context insertion markers and no authored narrative instructions or regex scripts. Branding and cover remain preserved; new blocks require individual discussion and approval.
+A Lumiverse-native Loom preset, version 0.1.0. It is a context-only canvas: eight host-context markers, no authored instructions and no regex scripts.
 
-## Source layout
+## Layout
 
-- manifest.json: metadata, explicit marker order, settings and export paths.
-- src/loom/context/: empty structural sources for host-context insertion.
-- assets/: unchanged cover asset.
-- base/: untouched upstream references, never build inputs.
-- scripts/ and tests/: dependency-free Node.js build, validation and regression infrastructure.
-- baselines/fresh-canvas/: exact pre-initialization working tree, index, patches, history bundle and hashes.
-- dist/: generated Loom and Regex exports tracked alongside source; other generated files are ignored.
+- `manifest.json`: identity, version, cover, ordered markers and native settings. The marker order is the canonical block order.
+- `scripts/build.mjs`: compiles the manifest into the native artifacts. `scripts/validate.mjs`: schema and freshness checks.
+- `base/`: permanent, immutable research library (three original presets and the comparative study); never a build input. See [AGENTS.md](AGENTS.md).
+- `assets/`: cover image. `dist/`: tracked artifacts. `tests/`: Node tests.
 
-## Commands and imports
+## Commands
 
-Use Node.js with ES modules and its built-in test runner. No dependencies are required. Run `npm run build`, `npm run validate` and `npm test`. Use npm.cmd in PowerShell if execution policy blocks npm.ps1.
+`npm run build`, `npm run validate`, `npm test`. Node only, no dependencies.
 
-`npm run validate -- --baseline` validates the current canvas and reconstructs the historical working tree under repository-local .tmp/ to run its original validator and five tests. The four current tests also include historical validation. Existing fixtures are unchanged. See [recovery instructions](baselines/fresh-canvas/README.md).
+## Publication
 
-`npm run extract` remains a read-only upstream audit. Removed upstream IDs are historical candidates, not missing features or approval to restore them. --force remains unsupported.
+Cloning QOL selects `main` or `staging` of `cLonata/Lumiverse-Fleuriste` and downloads `dist/Fleuriste.loom.json` at the resolved commit. `dist/Fleuriste.regex.json` is an empty script list and is not synchronized. Commit source and both artifacts together; CI rebuilds and rejects stale artifacts.
 
-Build produces dist/Fleuriste.loom.json for Loom Builder and dist/Fleuriste.regex.json for Regex Scripts. The regex export contains an empty list; no regex installation is needed for this canvas. Local compilation/schema checks do not establish live import or generation compatibility. Marker-only imports, context insertion and empty-setting fallback remain unverified in Lumiverse.
+Local checks do not establish live Lumiverse import or generation behavior.
 
-## Branch artifact publication
-
-Clonata QOL selects the main or staging channel in cLonata/Lumiverse-Fleuriste, resolves that branch to a commit, and downloads dist/Fleuriste.loom.json at that commit.
-
-Edit source, run the build, run validation and tests, commit source and both generated JSON artifacts together, then push the selected branch. CI repeats these checks and rejects missing or stale tracked artifacts. Publication is the branch push.
-
-## Documentation
-
-- [Architecture](docs/architecture.md): approved decisions, admission principles and compatibility limits.
-- [Roadmap](docs/roadmap.md): completed M-00 and FC-00; unapproved future work.
-- [Block map](docs/block-map.md): current marker inventory.
-- [Initialization record](docs/fresh-canvas-initialization.md): baseline, changes and verification.
-- [Research reference](docs/research/comparative-rp-preset-architecture.md): unchanged evidence; search relevant sections only.
-- [Agent instructions](AGENTS.md): workflow and targeted reading.
+Docs: [architecture](docs/architecture.md), [roadmap](docs/roadmap.md), [block map](docs/block-map.md), [agent rules](AGENTS.md).

@@ -1,48 +1,20 @@
 # Repository instructions
 
-## Read only the context needed
+Fleuriste is a Lumiverse-native Loom preset. Its compiler has no Atelier or SillyTavern inputs and must never depend on `base/`.
 
-1. Read this file for repository-wide instructions.
-2. Consult relevant sections of [architecture](docs/architecture.md) for constraints and decision status.
-3. Consult [roadmap](docs/roadmap.md) for the active milestone and acceptance criteria.
-4. Search [block map](docs/block-map.md) when changing prompt definitions or dependencies.
-5. Search the [research reference](docs/research/comparative-rp-preset-architecture.md) only when additional evidence is necessary; read the relevant section or block identifier.
+## Research library (`base/`)
 
-Do not automatically read the complete research reference, exhaustive inventories, or unrelated sources. Use `rg` to locate identifiers/headings, then bounded reads. Research recommendations are evidence, not approval.
+`base/` is the permanent, immutable research library; keep it tracked and never edit, rename, relocate, summarize or archive it away (`.gitattributes` keeps its bytes exact).
 
-## Workflow and authority
+- Primary implementation references: `Atelier 2.1.json`, `Atelier_v3.3_updated-v9.json`, `Freaky Frankenstein 5.6 Internal States Argon Edition (1).json`.
+- Supporting architectural evidence: `Comparative-RP-Preset-Architecture-Study.md`.
+- Before designing a feature, consult the relevant research sections and the corresponding original preset implementations. Use `rg` and bounded reads (headings, block identifiers); never load whole files unnecessarily.
+- Findings inform decisions; they do not authorize copying or implementing features. Admission rules below still apply.
 
-Research → Architectural decision → Roadmap → Implementation → Validation → Documentation synchronization.
-
-- Source files and manifest define current implementation; architecture defines approved intent; roadmap defines planned work; block map inventories current prompts; research supplies evidence; this file governs agent behavior.
-- Report disagreements between these sources. Do not silently rewrite intent or implementation to make them agree.
-- Do not implement Proposed decisions without explicit approval or silently change architectural contracts. Preserve behavior unless an approved milestone explicitly changes it.
-- Update affected documentation with implementation changes. Record approval and rationale before advancing a candidate into Approved status.
-- Prefer reusable, modular, data-driven solutions. Avoid duplicating information, prompt instructions, or token overhead.
-
-## Engineering conventions
-
-- Inspect the project and working-tree changes first. Preserve unrelated work, architecture, names, formatting, and conventions.
-- Make small, targeted patches; avoid unnecessary abstractions, dependencies, and rewrites. Reuse existing utilities.
-- Identify debugging root causes through source search or checks before fixing them. Mention material regression risks.
-- Act directly when the task is clear; ask only for genuine ambiguity or risk. Batch related checks and keep reports concise.
-- Keep prompt bytes, stable IDs, ordering, marker mapping, effective enablement, and regex targeting intact unless an approved change requires otherwise.
-- Keep `base/` originals untouched. Extraction is an audit, not a source rewrite. Do not update regression fixtures merely to make checks pass.
-- Run `npm run build`, `npm run validate`, and `npm test`; use `npm run validate -- --baseline` for lossless-preservation work. Run `git diff --check` and check documentation links and source references.
-- Structural checks do not prove host macro execution, history replay, or model behavior. Report untested runtime behavior explicitly.
+- Read [architecture](docs/architecture.md) for constraints, [roadmap](docs/roadmap.md) for planned work and [block map](docs/block-map.md) before changing blocks. `manifest.json` and `scripts/` are the implementation; docs record intent. Report disagreements instead of silently reconciling them.
+- Block admission (approved D-06): each block needs a distinct, justified responsibility, explicit dependencies, a considered token cost and no redundancy. Each new block requires individual approval; inherited material has no entitlement. Do not add narrative prompts without it.
+- Keep stable IDs, marker order, effective enablement and artifact paths unchanged unless an approved change requires otherwise. Keep changes small; avoid dependencies and speculative abstractions; update docs with behavior changes without repeating them across files.
+- Before finishing run `npm run build`, `npm run validate`, `npm test` and `git diff --check`. Commit `dist/*.json` with source. Structural checks do not prove live Lumiverse behavior; report untested runtime behavior.
 - Do not commit or push without explicit authorization.
-
-## Fresh-canvas admission (approved D-06)
-
-- Every block must have a distinct, justified responsibility.
-- No inherited prompt or mechanism is automatically entitled to inclusion.
-- Dependencies must be explicit.
-- Expanded token costs must be considered.
-- Redundant instructions must be avoided.
-- New blocks require individual discussion and approval.
-
-The active canvas is eight context markers without categories or authored instructions. Preserve the frozen baseline and historical fixtures. Baseline validation runs against the archived implementation, not upstream-count assumptions in the active preset. FC-00 authorizes no next milestone or new subsystem.
-
-## Reporting
-
-Keep final reports under 120 words unless details are requested. Use `Done.`, `Files changed:`, `Checks:`, and `Notes:`; include important limitations or follow-up. Do not paste large code blocks or long reasoning dumps.
+- Superseded conversion tooling, snapshots and fixtures are on branch `archive/atelier-baseline` (see [architecture](docs/architecture.md#archive)).
+- Final reports: under 120 words unless asked; `Done.`, `Files changed:`, `Checks:`, `Notes:`.

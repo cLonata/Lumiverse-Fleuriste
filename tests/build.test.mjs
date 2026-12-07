@@ -1,51 +1,53 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { root, readJson, readText } from '../scripts/lib.mjs';
-import { compile } from '../scripts/build.mjs';
-import { validate } from '../scripts/validate.mjs';
-import { validateHistorical } from '../scripts/validate-historical.mjs';
+import { readJson, compile } from '../scripts/build.mjs';
+import { validate, validateLoom } from '../scripts/validate.mjs';
 
-test('fresh canvas validates and historical implementation remains recoverable', () => {
-  assert.deepEqual(validate(), { blocks:8, regex:0, active:100001 });
-  assert.deepEqual(validateHistorical(), { blocks:142, regex:47 });
+const MARKERS = ['world_info_before', 'persona_description', 'char_description', 'char_personality', 'scenario', 'world_info_after', 'dialogue_examples', 'chat_history'];
+const IDS = ['worldInfoBefore', 'personaDescription', 'charDescription', 'charPersonality', 'scenario', 'worldInfoAfter', 'dialogueExamples', 'chatHistory'];
+
+test('committed artifacts are current and schema-valid', () => {
+  assert.deepEqual(validate(), { blocks: 8, regex: 0 });
 });
 
-test('compiler preserves identity, context insertion and empty regex export', () => {
-  const m = readJson('manifest.json');
-  const { loom, regex } = compile(m);
+test('identity, version and branding are stable', () => {
+  const { loom } = compile();
+  assert.equal(loom.id, '008628cf-6289-5310-a86a-37b289991979');
   assert.equal(loom.name, 'Fleuriste');
   assert.equal(loom.presetVersion, '0.1.0');
-  assert.equal(loom.coverUrl, m.coverUrl);
-  assert.deepEqual(loom.blocks.map(b => b.marker), ['world_info_before','persona_description','char_description','char_personality','scenario','world_info_after','dialogue_examples','chat_history']);
-  assert.ok(loom.blocks.every(b => b.enabled && b.isLocked && b.content === '' && b.group === null));
+  assert.equal(loom.coverUrl, 'https://raw.githubusercontent.com/cLonata/Lumiverse-Fleuriste/main/assets/fleuriste-cover.webp');
+});
+
+test('markers keep ids, order and context-only semantics', () => {
+  const { loom, regex } = compile();
+  assert.deepEqual(loom.blocks.map(b => b.id), IDS);
+  assert.deepEqual(loom.blocks.map(b => b.marker), MARKERS);
+  for (const b of loom.blocks) {
+    assert.deepEqual([b.content, b.role, b.enabled, b.isLocked, b.position, b.depth, b.group], ['', 'system', true, true, 'pre_history', 0, null]);
+  }
   assert.deepEqual(regex.scripts, []);
-  assert.deepEqual(compile(m), compile(m));
 });
 
-test('invalid references and duplicate order entries are rejected', () => {
-  for (const id of ['missing', 'worldInfoBefore']) {
-    const m = readJson('manifest.json');
-    m.promptOrders.find(o => o.characterId === m.activeCharacterId).entries.push({ id, enabled:true });
-    assert.throws(() => compile(m), /Invalid ordered block/);
-  }
+test('effective settings: sampler overrides off, no behavior strings', () => {
+  const { loom } = compile();
+  assert.equal(loom.samplerOverrides.enabled, false);
+  assert.ok(Object.values(loom.promptBehavior).every(v => v === ''));
+  assert.equal(loom.completionSettings.assistantPrefill, '');
+  assert.deepEqual([loom.completionSettings.squashSystemMessages, loom.completionSettings.useSystemPrompt, loom.completionSettings.enableFunctionCalling], [true, true, true]);
+  assert.deepEqual(loom.promptVariables, {});
+  assert.deepEqual(loom.source, { type: 'fleuriste', slug: null, importedVersion: null, importedName: null, importedAt: 0 });
 });
 
-test('compiler isolates source edits and fresh-canvas validation rejects instructions', () => {
-  const m = readJson('manifest.json');
-  const first = compile(m);
-  const entry = m.blocks.find(b => b.id === first.loom.blocks[0].id);
-  const file = path.join(root, entry.file);
-  const original = readText(entry.file);
-  try {
-    fs.writeFileSync(file, 'FLEURISTE_TEST_EDIT');
-    const edited = compile(m);
-    assert.equal(edited.loom.blocks[0].content, 'FLEURISTE_TEST_EDIT');
-    assert.deepEqual(edited.loom.blocks.slice(1), first.loom.blocks.slice(1));
-    assert.deepEqual(edited.regex, first.regex);
-    assert.throws(() => validate(), /must not contain authored instructions/);
-  } finally {
-    fs.writeFileSync(file, original);
-  }
+test('compilation is deterministic and does not mutate the manifest', () => {
+  const m = readJson('manifest.json'), before = JSON.stringify(m);
+  assert.equal(JSON.stringify(compile(m)), JSON.stringify(compile(m)));
+  assert.equal(JSON.stringify(m), before);
+});
+
+test('schema validation rejects malformed artifacts', () => {
+  const bad = fn => { const { loom } = compile(); fn(loom); assert.throws(() => validateLoom(loom)); };
+  bad(l => { l.blocks[1].id = l.blocks[0].id; });
+  bad(l => { l.blocks[0].group = 'missing'; });
+  bad(l => { l.blocks[0].role = 'tool'; });
+  bad(l => { l.schemaVersion = 2; });
 });

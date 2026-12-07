@@ -134,8 +134,8 @@
   "source": {
     "type": "fleuriste",
     "slug": null,
-    "importedVersion": "9",
-    "importedName": "Atelier 3.3",
+    "importedVersion": null,
+    "importedName": null,
     "importedAt": 0
   },
   "isDefault": false,
