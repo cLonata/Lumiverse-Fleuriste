@@ -1,5 +1,7 @@
 # Generated Lumiverse import files (rebuild with npm run build)
-/dist/
+/dist/*
+!/dist/Fleuriste.loom.json
+!/dist/Fleuriste.regex.json
 
 # Dependencies
 /node_modules/

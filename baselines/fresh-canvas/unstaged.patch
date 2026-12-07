@@ -1,0 +1,2885 @@
+diff --git a/README.md b/README.md
+index a2659ff..dc4a054 100644
+--- a/README.md
++++ b/README.md
+@@ -1,34 +1,38 @@
+ # Fleuriste
+ 
+-Fleuriste is a modular, lossless source project for Atelier 3.3 Revision 9. It builds two independent Lumiverse imports: `dist/Fleuriste.loom.json` for Loom Builder and `dist/Fleuriste.regex.json` for Regex Scripts. Atelier 2.1 and Freaky Frankenstein 5.6 are reference files only. No simulation modules are active.
++Fleuriste is a modular, lossless source project for Atelier 3.3 Revision 9. It builds two independent Lumiverse imports: `dist/Fleuriste.loom.json` for Loom Builder and `dist/Fleuriste.regex.json` for Regex Scripts. Atelier 2.1 and Freaky Frankenstein 5.6 are reference files only. No new manifest-backed simulation modules are active; existing world/progression prompts remain included.
+ 
+-## Layout and editing
++## Installation and source layout
+ 
+-- `base/` holds untouched upstream JSON.
+-- `src/core`, `preferences`, `runtime`, `planning`, and `formatting` hold one exact UTF-8 prompt body per `.txt` file. Edit these files to change prompt content; macro syntax is copied as text and never evaluated by the build.
+-- `src/regex/` holds one editable SillyTavern source script per JSON file. Edit its `findRegex`, `replaceString`, flags, placement, targeting, and other fields there. Edit the matching manifest regex entry's `enabled` or `name` for effective state or display name.
+-- `manifest.json` owns identities, display names, metadata, settings, source order configurations, and output paths. Edit a block's `name`, `role`, or `enabled` there. For a block present in the active order, edit that order entry's `enabled` value to change its effective enabled state. Its initial value comes from Atelier's `prompt_order`, which can differ from the prompt definition.
+-- `manifest.json` also owns the Loom `description`, `coverAsset`, and public `coverUrl`. The build copies the description and URL into every Loom export; validation checks that the local WebP exists and that its raw GitHub URL matches.
+-- `src/simulation/` contains empty folders for future NPC thoughts, secrets, agendas, and GM Notebook modules. Add those as separate manifest entries later; upstream prompt files need no edits.
++Clone or download this repository and use a Node.js version supporting ES modules and the built-in test runner. There are no package dependencies to install.
+ 
+-## Ordering
++- `base/`: untouched upstream references; not build inputs.
++- `manifest.json`: IDs, names, active order, effective selection metadata, settings and output paths.
++- `src/loom/`: six category roots with exact UTF-8 prompt bodies.
++- `src/regex/`: individual source regex objects; effective names/enablement come from the manifest.
++- `assets/`: cover asset; manifest supplies the public cover URL.
++- `dist/`: generated, independent Loom and Regex imports.
+ 
+-Set `activeCharacterId` in `manifest.json` to select an upstream `promptOrders` configuration. `100001` is the initial choice, matching Lumiverse's highest character ID legacy importer selection. This order contains 139 entries. The three definitions omitted by that order are retained and appended in their original definition order, matching the importer's fallback. All 142 definitions remain editable and compiled. To reorder, move entries in the selected `promptOrders[].entries` array. Stable block IDs are the upstream identifiers.
++Edit the relevant source file for content and the manifest for metadata. For ordered prompts, effective enablement comes from the active prompt-order entry. Follow the architecture and approved roadmap before changing behavior.
+ 
+ ## Commands
+ 
+-Run `npm run build`, `npm run validate`, and `npm test`. `npm run validate -- --baseline` additionally requires exact original prompt content and regex objects; use it before intentional edits or after a fresh extraction. Ordinary validation permits intentional modular edits while checking source provenance, references, ordering, schemas, and compiled outputs. Build reads only the manifest and modular files. It does not read `base/`.
++Run `npm run build`, `npm run validate`, and `npm test`. `npm run validate -- --baseline` additionally requires exact original prompt content and regex objects. `tests/fixtures/pre-refactor.json` pins prompt bytes and source metadata; `tests/fixtures/pre-category-layout.json` pins the complete compiled Loom and regex outputs, including display names and grouping. Update these only after reviewing intentional behavioral changes. Build reads only the manifest and modular files. It does not read `base/`.
+ 
+-`npm run extract` is a bootstrap command and refuses to replace an existing manifest or modular file. To deliberately rebootstrap from a newer Atelier source, first back up or branch the project, place the new source in `base/`, review `scripts/lib.mjs` source discovery, then run `npm run extract -- --force`, review the diff, build, and validate. `--force` replaces modular edits. Do not change the original files under `base/`.
++The pre-refactor `dist/Fleuriste.loom.json` had a description older than the manifest. The regression comparison uses the manifest description and checks every other compiled field except the intentionally renamed block display names.
++
++`npm run extract` audits the upstream file named by `manifest.upstream.file` against the explicit category mapping and paths in the manifest. It reports changed, new, and missing prompt IDs without writing sources. For a future Atelier revision, add the new upstream JSON under `base/`, point the manifest at it, run the audit, and reconcile each reported ID through the manifest and `docs/block-map.md`. The old keyword based classification and destructive `--force` extraction are removed. Do not change the original files under `base/`.
+ 
+ ## Import
+ 
+ Import `Fleuriste.loom.json` through Loom Builder's native Loom preset import. Import `Fleuriste.regex.json` through the Regex Scripts import UI. The regex export is independent and is not embedded in the Loom preset. Imported regex scripts are global by default; enable or scope them in Lumiverse as needed.
+ 
+-## Conversion notes
+-
+-The Loom output follows `frontend/src/lib/loom/types.ts` and `service.ts`; the regex output follows `frontend/src/types/regex.ts` and the server regex importer/exporter. Prompt IDs remain stable. Six explicit `@section-header true` prompts become Loom category blocks, with subsequent blocks grouped under them. Their exact source text remains in the compiled block; Lumiverse may skip category content at runtime. Known structural prompts become Loom markers. Empty legacy roles become `system`. `injection_position: 1` becomes `in_history`; position `0` becomes `pre_history`. Legacy `injection_order`, `system_prompt`, `forbid_overrides`, and `extra` have no direct Loom block properties and remain in manifest source metadata.
++## Documentation
+ 
+-Supported sampler and behavior settings are mapped to native Loom settings. `manifest.compatibility.unsupportedSettings` lists every remaining source setting and its original value, including `top_a`, `wi_format`, `scenario_format`, `personality_format`, `tool_reasoning_mode`, and image options. Lumiverse does not expose direct counterparts for those in `LoomPreset`. The imported preset may therefore differ from SillyTavern in those behaviors. The legacy regex literal is split into pattern and flags; numeric placements and macro modes use Lumiverse's importer mappings. Regex script IDs become stable, normalized `script_id` values; the original IDs are retained in script metadata. Exact source regex objects remain in `src/regex/`.
++- [Architecture](docs/architecture.md): current design, constraints, decisions and unresolved compatibility questions.
++- [Roadmap](docs/roadmap.md): milestone scope, dependencies and acceptance criteria.
++- [Block map](docs/block-map.md): current inventory, effective defaults, dependencies and migration paths.
++- [Research reference](docs/research/comparative-rp-preset-architecture.md): comprehensive evidence and prompt inventories; search relevant sections, not the entire document.
++- [Agent instructions](AGENTS.md): repository workflow and reading strategy.
+ 
+-These checks prove structural preservation and native JSON shape. Macro support, substitution timing, regex `runOnEdit`, actual execution order, depth behavior, and the impact of unsupported settings require a real Lumiverse import and runtime test. No application repository, installed preset, chat, or server setting is changed by these scripts.
++Structural checks verify native JSON shape and preservation. Actual macro execution, regex timing, depth behavior and unsupported source settings require a real Lumiverse import/runtime test; see architecture. These scripts do not change any installed preset, chat, application repository or server setting.
+diff --git a/manifest.json b/manifest.json
+index 4ead6ca..b5ac4e2 100644
+--- a/manifest.json
++++ b/manifest.json
+@@ -1150,8 +1150,8 @@
+   "blocks": [
+     {
+       "id": "atelier-hidden-success-dice-toggle",
+-      "name": "🎲 Success Dice · Hidden",
+-      "file": "src/preferences/atelier-hidden-success-dice-toggle.txt",
++      "name": "Hidden Success Dice",
++      "file": "src/loom/06-system/systems/dice/hidden-dice-selector.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -1173,12 +1173,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "atelier-visible-success-dice-toggle",
+-      "name": "🎲 Success Dice · Visible",
+-      "file": "src/preferences/atelier-visible-success-dice-toggle.txt",
++      "name": "Visible Success Dice",
++      "file": "src/loom/06-system/systems/dice/visible-dice-selector.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -1200,12 +1202,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "atelier-hidden-success-dice-readme",
+-      "name": "📖 Success Dice · Read Me",
+-      "file": "src/core/atelier-hidden-success-dice-readme.txt",
++      "name": "Success Dice Guide",
++      "file": "src/loom/06-system/systems/dice/success-dice-guide.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -1227,12 +1231,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "atelier-hidden-success-dice-resolver",
+-      "name": "🧩 Success Dice · Roll inputs",
+-      "file": "src/core/atelier-hidden-success-dice-resolver.txt",
++      "name": "Resolve Success Dice Inputs",
++      "file": "src/loom/06-system/systems/dice/roll-input-resolver.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -1254,12 +1260,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "atelier_premise",
+-      "name": "🎭 The Premise",
+-      "file": "src/core/atelier-premise.txt",
++      "name": "Roleplay Premise",
++      "file": "src/loom/06-system/core/foundations/roleplay-premise.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -1281,12 +1289,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "interview_core_header",
+-      "name": "=== 📁 Core ===",
+-      "file": "src/formatting/interview-core-header.txt",
++      "name": "Core Section",
++      "file": "src/loom/01-core/core-category.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -1308,12 +1318,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": "category",
++      "sourceCategory": "01-core"
+     },
+     {
+       "id": "interview_varinit",
+-      "name": "📦 Variable Init",
+-      "file": "src/core/interview-varinit.txt",
++      "name": "Initialize Prompt Variables",
++      "file": "src/loom/01-core/initialization/initialize-prompt-variables.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -1335,12 +1347,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "01-core"
+     },
+     {
+       "id": "atelier_style_library",
+-      "name": "📚 Writing Style Library",
+-      "file": "src/core/atelier-style-library.txt",
++      "name": "Writing Style Library",
++      "file": "src/loom/06-system/core/foundations/writing-style-library.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -1362,12 +1376,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "atelier_char_anchor",
+-      "name": "⚓ Character Anchor",
+-      "file": "src/core/atelier-char-anchor.txt",
++      "name": "Character Anchor",
++      "file": "src/loom/01-core/characters/character-anchor.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -1389,12 +1405,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "01-core"
+     },
+     {
+       "id": "atelier_dynamic_prog",
+-      "name": "📈 Dynamic Progression",
+-      "file": "src/core/atelier-dynamic-prog.txt",
++      "name": "Dynamic World Progression",
++      "file": "src/loom/01-core/world/dynamic-progression.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -1416,12 +1434,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "01-core"
+     },
+     {
+       "id": "interview_unrestricted",
+-      "name": "📜 Unrestricted Content",
+-      "file": "src/core/interview-unrestricted.txt",
++      "name": "Unrestricted Adult Content",
++      "file": "src/loom/01-core/foundations/unrestricted-content.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -1443,12 +1463,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "01-core"
+     },
+     {
+       "id": "interview_corepack",
+-      "name": "📦 Atelier Core Pack",
+-      "file": "src/core/interview-corepack.txt",
++      "name": "Core Prompt Assembly",
++      "file": "src/loom/06-system/core/foundations/core-pack.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -1470,12 +1492,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "atelier_databank",
+-      "name": "💾 Databank",
+-      "file": "src/core/atelier-databank.txt",
++      "name": "Character & Scenario Databank",
++      "file": "src/loom/06-system/context/databank/character-scenario-databank.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -1497,12 +1521,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "interview_antislop",
+-      "name": "✍️ The Prose Contract",
+-      "file": "src/core/interview-antislop.txt",
++      "name": "Prose Contract",
++      "file": "src/loom/06-system/core/foundations/prose-contract.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -1524,12 +1550,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "interview_prefs_header",
+-      "name": "=== 🎯 Preferences ===",
+-      "file": "src/preferences/interview-prefs-header.txt",
++      "name": "Preferences Section",
++      "file": "src/loom/04-preferences/preferences-category.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -1551,12 +1579,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": "category",
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_stakes_hdr",
+-      "name": "< ⚡ How high are the stakes? >",
+-      "file": "src/preferences/interview-stakes-hdr.txt",
++      "name": "Stakes Options",
++      "file": "src/loom/04-preferences/stakes/header.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -1578,12 +1608,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_stakes_high",
+-      "name": "💥 More Stakes",
+-      "file": "src/preferences/interview-stakes-high.txt",
++      "name": "High Stakes",
++      "file": "src/loom/04-preferences/stakes/high.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -1605,12 +1637,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_stakes_mid",
+-      "name": "⚖️ Stakes? Meh.",
+-      "file": "src/preferences/interview-stakes-mid.txt",
++      "name": "Balanced Stakes",
++      "file": "src/loom/04-preferences/stakes/balanced.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -1632,12 +1666,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_stakes_low",
+-      "name": "🌿 Less Stakes",
+-      "file": "src/preferences/interview-stakes-low.txt",
++      "name": "Low Stakes",
++      "file": "src/loom/04-preferences/stakes/low.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -1659,12 +1695,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_smut_hdr",
+-      "name": "< 🔞 How explicit do you want it? >",
+-      "file": "src/preferences/interview-smut-hdr.txt",
++      "name": "Sexual Content Options",
++      "file": "src/loom/04-preferences/sexual-content/header.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -1686,12 +1724,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_smut_high",
+-      "name": "🔥 I Live For Smut",
+-      "file": "src/preferences/interview-smut-high.txt",
++      "name": "Proactive Explicit Content",
++      "file": "src/loom/04-preferences/sexual-content/proactive-explicit.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -1713,12 +1753,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_smut_mid",
+-      "name": "💋 I'm Here For Smut",
+-      "file": "src/preferences/interview-smut-mid.txt",
++      "name": "Mutual Explicit Content",
++      "file": "src/loom/04-preferences/sexual-content/mutual-explicit.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -1740,12 +1782,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_smut_skip",
+-      "name": "❌ Smut? Skip It",
+-      "file": "src/preferences/interview-smut-skip.txt",
++      "name": "No Sexual Content",
++      "file": "src/loom/04-preferences/sexual-content/disabled.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -1767,12 +1811,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_violence_hdr",
+-      "name": "< 🩸 How graphic should violence be? >",
+-      "file": "src/preferences/interview-violence-hdr.txt",
++      "name": "Violence Options",
++      "file": "src/loom/04-preferences/violence/header.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -1794,12 +1840,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_violence_high",
+-      "name": "🩸 Give Me The Blood",
+-      "file": "src/preferences/interview-violence-high.txt",
++      "name": "Graphic Violence",
++      "file": "src/loom/04-preferences/violence/graphic.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -1821,12 +1869,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_violence_mid",
+-      "name": "⚔️ Violence Is Fine",
+-      "file": "src/preferences/interview-violence-mid.txt",
++      "name": "Standard Violence",
++      "file": "src/loom/04-preferences/violence/standard.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -1848,12 +1898,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_violence_low",
+-      "name": "🕊️ Keep It Clean",
+-      "file": "src/preferences/interview-violence-low.txt",
++      "name": "Minimal Violence",
++      "file": "src/loom/04-preferences/violence/minimal.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -1875,12 +1927,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_romance_hdr",
+-      "name": "< 💕 How much romance? >",
+-      "file": "src/preferences/interview-romance-hdr.txt",
++      "name": "Romance Options",
++      "file": "src/loom/04-preferences/romance/header.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -1902,12 +1956,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_romance_high",
+-      "name": "💕 Slow Burn Forever",
+-      "file": "src/preferences/interview-romance-high.txt",
++      "name": "Slow Burn Romance",
++      "file": "src/loom/04-preferences/romance/slow-burn.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -1929,12 +1985,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_romance_mid",
+-      "name": "💛 Romance Welcome",
+-      "file": "src/preferences/interview-romance-mid.txt",
++      "name": "Romance Welcome",
++      "file": "src/loom/04-preferences/romance/open.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -1956,12 +2014,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_romance_skip",
+-      "name": "🚫 Skip The Romance",
+-      "file": "src/preferences/interview-romance-skip.txt",
++      "name": "No Romance",
++      "file": "src/loom/04-preferences/romance/disabled.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -1983,12 +2043,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_humor_hdr",
+-      "name": "< 😄 Should it make you laugh? >",
+-      "file": "src/preferences/interview-humor-hdr.txt",
++      "name": "Humor Options",
++      "file": "src/loom/04-preferences/humor/header.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -2010,12 +2072,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_humor_high",
+-      "name": "😂 Make Me Laugh",
+-      "file": "src/preferences/interview-humor-high.txt",
++      "name": "Active Humor",
++      "file": "src/loom/04-preferences/humor/active.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -2037,12 +2101,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_humor_mid",
+-      "name": "😊 Occasional Laughs",
+-      "file": "src/preferences/interview-humor-mid.txt",
++      "name": "Occasional Humor",
++      "file": "src/loom/04-preferences/humor/occasional.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -2064,12 +2130,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_humor_low",
+-      "name": "😐 Dead Serious Only",
+-      "file": "src/preferences/interview-humor-low.txt",
++      "name": "No Humor",
++      "file": "src/loom/04-preferences/humor/none.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -2091,12 +2159,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_rlen_hdr",
+-      "name": "< 📏 How long should responses be? >",
+-      "file": "src/core/interview-rlen-hdr.txt",
++      "name": "Response Length Options",
++      "file": "src/loom/04-preferences/response-length/header.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -2118,12 +2188,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_rlen_high",
+-      "name": "📚 Write Me A Novel",
+-      "file": "src/core/interview-rlen-high.txt",
++      "name": "Long Responses",
++      "file": "src/loom/04-preferences/response-length/long.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -2145,12 +2217,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_rlen_mid",
+-      "name": "📖 Medium And Steady",
+-      "file": "src/core/interview-rlen-mid.txt",
++      "name": "Medium (500–800 Words)",
++      "file": "src/loom/04-preferences/response-length/medium.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -2172,12 +2246,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_rlen_low",
+-      "name": "📄 Keep It Punchy",
+-      "file": "src/core/interview-rlen-low.txt",
++      "name": "Short Responses",
++      "file": "src/loom/04-preferences/response-length/short.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -2199,12 +2275,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_sensory_hdr",
+-      "name": "< 🌺 How vivid do you want it? >",
+-      "file": "src/preferences/interview-sensory-hdr.txt",
++      "name": "Sensory Detail Options",
++      "file": "src/loom/04-preferences/sensory-detail/header.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -2226,12 +2304,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_sensory_high",
+-      "name": "🌊 Drown Me In Sensation",
+-      "file": "src/preferences/interview-sensory-high.txt",
++      "name": "Immersive Sensory Detail",
++      "file": "src/loom/04-preferences/sensory-detail/immersive.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -2253,12 +2333,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_sensory_mid",
+-      "name": "🌸 Some Grounding",
+-      "file": "src/preferences/interview-sensory-mid.txt",
++      "name": "Standard Sensory Detail",
++      "file": "src/loom/04-preferences/sensory-detail/standard.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -2280,12 +2362,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_sensory_low",
+-      "name": "💨 Don't Bog Me Down",
+-      "file": "src/preferences/interview-sensory-low.txt",
++      "name": "Minimal Sensory Detail",
++      "file": "src/loom/04-preferences/sensory-detail/minimal.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -2307,12 +2391,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_tone_hdr",
+-      "name": "< 🎨 What's the mood? >",
+-      "file": "src/preferences/interview-tone-hdr.txt",
++      "name": "Tone Options",
++      "file": "src/loom/04-preferences/tone/header.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -2334,12 +2420,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_tone_dark",
+-      "name": "🌑 Grimdark All The Way",
+-      "file": "src/preferences/interview-tone-dark.txt",
++      "name": "Grimdark Tone",
++      "file": "src/loom/04-preferences/tone/grimdark.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -2361,12 +2449,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_tone_weighted",
+-      "name": "⛅ Heavy and Real",
+-      "file": "src/preferences/interview-tone-weighted.txt",
++      "name": "Weighted Tone",
++      "file": "src/loom/04-preferences/tone/weighted.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -2388,12 +2478,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_tone_mid",
+-      "name": "⚖️ Balanced Tone",
+-      "file": "src/preferences/interview-tone-mid.txt",
++      "name": "Balanced Tone",
++      "file": "src/loom/04-preferences/tone/balanced.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -2415,12 +2507,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_tone_warm",
+-      "name": "☀️ Warm And Soft",
+-      "file": "src/preferences/interview-tone-warm.txt",
++      "name": "Warm Tone",
++      "file": "src/loom/04-preferences/tone/warm.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -2442,12 +2536,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_pov_hdr",
+-      "name": "< 👁️ Whose eyes are we in? >",
+-      "file": "src/preferences/interview-pov-hdr.txt",
++      "name": "Point Of View Options",
++      "file": "src/loom/04-preferences/point-of-view/header.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -2469,12 +2565,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_pov_you",
+-      "name": "👤 Your POV",
+-      "file": "src/preferences/interview-pov-you.txt",
++      "name": "Second Person (You)",
++      "file": "src/loom/04-preferences/point-of-view/second-person.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -2496,12 +2594,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_pov_char",
+-      "name": "🎭 Their POV",
+-      "file": "src/preferences/interview-pov-char.txt",
++      "name": "First Person (Character)",
++      "file": "src/loom/04-preferences/point-of-view/first-person-character.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -2523,12 +2623,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_pov_author",
+-      "name": "📖 Author POV",
+-      "file": "src/preferences/interview-pov-author.txt",
++      "name": "Third Person (Narrator)",
++      "file": "src/loom/04-preferences/point-of-view/third-person-narrator.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -2550,12 +2652,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_agency_hdr",
+-      "name": "< 🎮 Who drives the story? >",
+-      "file": "src/preferences/interview-agency-hdr.txt",
++      "name": "Agency Options",
++      "file": "src/loom/04-preferences/agency/header.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -2577,12 +2681,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_agency_user",
+-      "name": "🚗 I Take The Wheel",
+-      "file": "src/preferences/interview-agency-user.txt",
++      "name": "Player Led Agency",
++      "file": "src/loom/04-preferences/agency/player-led.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -2604,12 +2710,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_agency_mid",
+-      "name": "🤝 Collaborative",
+-      "file": "src/preferences/interview-agency-mid.txt",
++      "name": "Collaborative Agency",
++      "file": "src/loom/04-preferences/agency/collaborative.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -2631,12 +2739,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_agency_ai",
+-      "name": "🎢 Take Me For A Ride",
+-      "file": "src/preferences/interview-agency-ai.txt",
++      "name": "Narrator Led Agency",
++      "file": "src/loom/04-preferences/agency/narrator-led.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -2658,12 +2768,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_dialogue_hdr",
+-      "name": "< 💬 Dialogue or prose? >",
+-      "file": "src/preferences/interview-dialogue-hdr.txt",
++      "name": "Dialogue Options",
++      "file": "src/loom/04-preferences/dialogue/header.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -2685,12 +2797,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_dialogue_heavy",
+-      "name": "💬 All Banter All Day",
+-      "file": "src/preferences/interview-dialogue-heavy.txt",
++      "name": "Dialogue Heavy",
++      "file": "src/loom/04-preferences/dialogue/dialogue-heavy.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -2712,12 +2826,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_dialogue_mid",
+-      "name": "⚖️ Mix It Up",
+-      "file": "src/preferences/interview-dialogue-mid.txt",
++      "name": "Balanced Dialogue and Prose",
++      "file": "src/loom/04-preferences/dialogue/balanced.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -2739,12 +2855,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_dialogue_narration",
+-      "name": "📝 Show Don't Tell",
+-      "file": "src/preferences/interview-dialogue-narration.txt",
++      "name": "Narration Heavy",
++      "file": "src/loom/04-preferences/dialogue/narration-heavy.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -2766,12 +2884,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_world_hdr",
+-      "name": "< 🗺️ How deep into the world? >",
+-      "file": "src/core/interview-world-hdr.txt",
++      "name": "Worldbuilding Options",
++      "file": "src/loom/04-preferences/worldbuilding/header.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -2793,12 +2913,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_world_high",
+-      "name": "🗺️ Tell Me Everything",
+-      "file": "src/core/interview-world-high.txt",
++      "name": "Deep Worldbuilding",
++      "file": "src/loom/04-preferences/worldbuilding/deep-lore.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -2820,12 +2942,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_world_mid",
+-      "name": "🏘️ Some Texture",
+-      "file": "src/core/interview-world-mid.txt",
++      "name": "Textured Worldbuilding",
++      "file": "src/loom/04-preferences/worldbuilding/textured.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -2847,12 +2971,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_world_low",
+-      "name": "🎬 Just The Scene",
+-      "file": "src/planning/interview-world-low.txt",
++      "name": "Scene Focused Worldbuilding",
++      "file": "src/loom/04-preferences/worldbuilding/scene-focused.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -2874,12 +3000,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_chardev_hdr",
+-      "name": "< 📈 Do characters change? >",
+-      "file": "src/core/interview-chardev-hdr.txt",
++      "name": "Character Development Options",
++      "file": "src/loom/04-preferences/character-development/header.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -2901,12 +3029,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_chardev_high",
+-      "name": "📈 Watch Me Grow",
+-      "file": "src/core/interview-chardev-high.txt",
++      "name": "Active Character Growth",
++      "file": "src/loom/04-preferences/character-development/active-growth.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -2928,12 +3058,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_chardev_mid",
+-      "name": "↔️ Growth Happens",
+-      "file": "src/core/interview-chardev-mid.txt",
++      "name": "Natural Character Growth",
++      "file": "src/loom/04-preferences/character-development/natural-growth.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -2955,12 +3087,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_chardev_low",
+-      "name": "🗿 Set In Stone",
+-      "file": "src/preferences/interview-chardev-low.txt",
++      "name": "Static Characters",
++      "file": "src/loom/04-preferences/character-development/static.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -2982,12 +3116,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_worldlogic_hdr",
+-      "name": "< 🌐 What logic does the world run on? >",
+-      "file": "src/preferences/interview-worldlogic-hdr.txt",
++      "name": "World Logic Options",
++      "file": "src/loom/04-preferences/world-logic/header.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -3009,12 +3145,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_worldlogic_literary",
+-      "name": "📖 Literary",
+-      "file": "src/preferences/interview-worldlogic-literary.txt",
++      "name": "Literary Logic",
++      "file": "src/loom/04-preferences/world-logic/literary.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -3036,12 +3174,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_worldlogic_grounded",
+-      "name": "🌍 Grounded",
+-      "file": "src/preferences/interview-worldlogic-grounded.txt",
++      "name": "Grounded Logic",
++      "file": "src/loom/04-preferences/world-logic/grounded.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -3063,12 +3203,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_worldlogic_genre",
+-      "name": "✨ Genre Logic",
+-      "file": "src/preferences/interview-worldlogic-genre.txt",
++      "name": "Genre Logic",
++      "file": "src/loom/04-preferences/world-logic/genre.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -3090,12 +3232,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_worldlogic_anime",
+-      "name": "⚡ Anime",
+-      "file": "src/preferences/interview-worldlogic-anime.txt",
++      "name": "Anime Logic",
++      "file": "src/loom/04-preferences/world-logic/anime.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -3117,12 +3261,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_worldlogic_vgame",
+-      "name": "🎮 Video Game",
+-      "file": "src/preferences/interview-worldlogic-vgame.txt",
++      "name": "Video Game Logic",
++      "file": "src/loom/04-preferences/world-logic/video-game.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -3144,12 +3290,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_visual_hdr",
+-      "name": "< 🖥️ How should the text look? >",
+-      "file": "src/preferences/interview-visual-hdr.txt",
++      "name": "Visual Presentation Options",
++      "file": "src/loom/04-preferences/visual-presentation/header.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -3171,12 +3319,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_visual_dialogue",
+-      "name": "🎨 Character Colours",
+-      "file": "src/preferences/interview-visual-dialogue.txt",
++      "name": "Character Colors",
++      "file": "src/loom/04-preferences/visual-presentation/character-colors.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -3198,12 +3348,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_visual_immersive",
+-      "name": "✨ Immersive Formatting",
+-      "file": "src/preferences/interview-visual-immersive.txt",
++      "name": "Immersive Formatting",
++      "file": "src/loom/04-preferences/visual-presentation/immersive.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -3225,12 +3377,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_visual_plain",
+-      "name": "📄 Plain Text",
+-      "file": "src/preferences/interview-visual-plain.txt",
++      "name": "Plain Text",
++      "file": "src/loom/04-preferences/visual-presentation/plain-text.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -3252,12 +3406,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_system_header",
+-      "name": "=== ⚙️ System ===",
+-      "file": "src/formatting/interview-system-header.txt",
++      "name": "System Section",
++      "file": "src/loom/06-system/system-category.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -3279,12 +3435,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": "category",
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "atelier_scratchpad",
+-      "name": "🗒️ Scene Scratchpad",
+-      "file": "src/planning/atelier-scratchpad.txt",
++      "name": "Scene Scratchpad",
++      "file": "src/loom/06-system/planning/scene-scratchpad.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -3306,12 +3464,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "main",
+-      "name": "Main Prompt",
+-      "file": "src/core/main.txt",
++      "name": "Main Prompt Placeholder",
++      "file": "src/loom/06-system/context/markers/main-prompt.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -3333,12 +3493,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": "main_prompt",
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "nsfw",
+-      "name": "Auxiliary Prompt",
+-      "file": "src/core/nsfw.txt",
++      "name": "Auxiliary Prompt Placeholder",
++      "file": "src/loom/06-system/context/markers/auxiliary-prompt.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -3360,12 +3522,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": "nsfw_prompt",
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "dialogueExamples",
+-      "name": "Chat Examples",
+-      "file": "src/preferences/dialogueexamples.txt",
++      "name": "Dialogue Examples Placeholder",
++      "file": "src/loom/06-system/context/markers/dialogue-examples.txt",
+       "enabled": false,
+       "role": "",
+       "marker": true,
+@@ -3387,12 +3551,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": "dialogue_examples",
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "jailbreak",
+-      "name": "Post-History Instructions",
+-      "file": "src/core/jailbreak.txt",
++      "name": "Post History Instructions Placeholder",
++      "file": "src/loom/06-system/context/markers/post-history-instructions.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -3414,12 +3580,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": "jailbreak",
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "chatHistory",
+-      "name": "Chat History",
+-      "file": "src/core/chathistory.txt",
++      "name": "Chat History Placeholder",
++      "file": "src/loom/06-system/context/markers/chat-history.txt",
+       "enabled": false,
+       "role": "",
+       "marker": true,
+@@ -3441,12 +3609,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": "chat_history",
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "worldInfoAfter",
+-      "name": "World Info (after)",
+-      "file": "src/core/worldinfoafter.txt",
++      "name": "World Info After Placeholder",
++      "file": "src/loom/06-system/context/markers/world-info-after.txt",
+       "enabled": false,
+       "role": "",
+       "marker": true,
+@@ -3468,12 +3638,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": "world_info_after",
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "worldInfoBefore",
+-      "name": "World Info (before)",
+-      "file": "src/core/worldinfobefore.txt",
++      "name": "World Info Before Placeholder",
++      "file": "src/loom/06-system/context/markers/world-info-before.txt",
+       "enabled": false,
+       "role": "",
+       "marker": true,
+@@ -3495,12 +3667,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": "world_info_before",
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "enhanceDefinitions",
+-      "name": "Enhance Definitions",
+-      "file": "src/core/enhancedefinitions.txt",
++      "name": "Enhance Definitions Placeholder",
++      "file": "src/loom/06-system/context/markers/enhance-definitions.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -3522,12 +3696,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": "enhance_definitions",
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "charDescription",
+-      "name": "Char Description",
+-      "file": "src/core/chardescription.txt",
++      "name": "Character Description Placeholder",
++      "file": "src/loom/06-system/context/markers/character-description.txt",
+       "enabled": false,
+       "role": "",
+       "marker": true,
+@@ -3549,12 +3725,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": "char_description",
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "charPersonality",
+-      "name": "Char Personality",
+-      "file": "src/core/charpersonality.txt",
++      "name": "Character Personality Placeholder",
++      "file": "src/loom/06-system/context/markers/character-personality.txt",
+       "enabled": false,
+       "role": "",
+       "marker": true,
+@@ -3576,12 +3754,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": "char_personality",
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "scenario",
+-      "name": "Scenario",
+-      "file": "src/core/scenario.txt",
++      "name": "Scenario Placeholder",
++      "file": "src/loom/06-system/context/markers/scenario.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": true,
+@@ -3603,12 +3783,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": "scenario",
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "personaDescription",
+-      "name": "Persona Description",
+-      "file": "src/core/personadescription.txt",
++      "name": "Persona Description Placeholder",
++      "file": "src/loom/06-system/context/markers/persona-description.txt",
+       "enabled": false,
+       "role": "",
+       "marker": true,
+@@ -3630,12 +3812,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": "persona_description",
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "interview_bias_hdr",
+-      "name": "< 🎯 How does the world treat you? >",
+-      "file": "src/preferences/interview-bias-hdr.txt",
++      "name": "World Bias Options",
++      "file": "src/loom/04-preferences/world-bias/header.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -3657,12 +3841,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_bias_neg",
+-      "name": "🥊 Make Me Believe It",
+-      "file": "src/preferences/interview-bias-neg.txt",
++      "name": "Negative World Bias",
++      "file": "src/loom/04-preferences/world-bias/negative.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -3684,12 +3870,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_bias_mid",
+-      "name": "⚖️ Honest World",
+-      "file": "src/preferences/interview-bias-mid.txt",
++      "name": "Neutral World Bias",
++      "file": "src/loom/04-preferences/world-bias/neutral.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -3711,12 +3899,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_bias_pos",
+-      "name": "🌤️ Wind At Your Back",
+-      "file": "src/preferences/interview-bias-pos.txt",
++      "name": "Positive World Bias",
++      "file": "src/loom/04-preferences/world-bias/positive.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -3738,12 +3928,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "8f749eca-60f3-48b8-a79b-22a2d236cef4",
+-      "name": "🧬 Living World",
+-      "file": "src/core/8f749eca-60f3-48b8-a79b-22a2d236cef4.txt",
++      "name": "Living World Simulation",
++      "file": "src/loom/01-core/world/living-world.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -3766,12 +3958,14 @@
+         "extra": {},
+         "enabled": true,
+         "marker": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "01-core"
+     },
+     {
+       "id": "c475d4e3-17b0-4829-a7e9-ed953a266a1f",
+-      "name": "🎲 RP Logic",
+-      "file": "src/core/c475d4e3-17b0-4829-a7e9-ed953a266a1f.txt",
++      "name": "Adaptive RP Logic",
++      "file": "src/loom/04-preferences/world-logic/rp-logic.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -3794,12 +3988,14 @@
+         "extra": {},
+         "enabled": false,
+         "marker": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "04-preferences"
+     },
+     {
+       "id": "interview_cot_hdr",
+-      "name": "=== 🧠 What should I think about? ===",
+-      "file": "src/core/interview-cot-hdr.txt",
++      "name": "Planning Focus Options",
++      "file": "src/loom/05-what-should-i-think-about/what-should-i-think-about-category.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -3821,12 +4017,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": "category",
++      "sourceCategory": "05-what-should-i-think-about"
+     },
+     {
+       "id": "interview_cot",
+-      "name": "💭 Think about the whole scene.",
+-      "file": "src/planning/interview-cot.txt",
++      "name": "Whole Scene Planning",
++      "file": "src/loom/05-what-should-i-think-about/focus/whole-scene.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -3848,12 +4046,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "05-what-should-i-think-about"
+     },
+     {
+       "id": "interview_cot_story",
+-      "name": "📖 Think about the story.",
+-      "file": "src/core/interview-cot-story.txt",
++      "name": "Story Planning",
++      "file": "src/loom/05-what-should-i-think-about/focus/story.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -3875,12 +4075,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "05-what-should-i-think-about"
+     },
+     {
+       "id": "interview_cot_characters",
+-      "name": "🎭 Think about the characters.",
+-      "file": "src/core/interview-cot-characters.txt",
++      "name": "Character Planning",
++      "file": "src/loom/05-what-should-i-think-about/focus/characters.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -3902,12 +4104,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "05-what-should-i-think-about"
+     },
+     {
+       "id": "interview_cot_me",
+-      "name": "🧭 Think about me",
+-      "file": "src/core/interview-cot-me.txt",
++      "name": "Player Focused Planning",
++      "file": "src/loom/05-what-should-i-think-about/focus/player.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -3929,12 +4133,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "05-what-should-i-think-about"
+     },
+     {
+       "id": "atelier_assistant_prefill",
+-      "name": "🧭 Assistant Planning & Rules",
+-      "file": "src/preferences/atelier-assistant-prefill.txt",
++      "name": "Assistant Planning and Rules",
++      "file": "src/loom/06-system/planning/assistant-planning-rules.txt",
+       "enabled": true,
+       "role": "assistant",
+       "marker": false,
+@@ -3956,12 +4162,14 @@
+         "injection_order": 200,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "interview_settings",
+-      "name": "📋 Settings Reminder",
+-      "file": "src/preferences/interview-settings.txt",
++      "name": "Active Settings Reminder",
++      "file": "src/loom/06-system/runtime/resolvers/settings-reminder.txt",
+       "enabled": true,
+       "role": "user",
+       "marker": false,
+@@ -3983,12 +4191,14 @@
+         "injection_order": 201,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "atelier_rule_resolver",
+-      "name": "🧩 Resolve Core Rules",
+-      "file": "src/core/atelier-rule-resolver.txt",
++      "name": "Resolve Selected Rules",
++      "file": "src/loom/06-system/runtime/resolvers/selected-rules.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -4010,12 +4220,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "atelier_rule_library",
+-      "name": "🧱 Core Rule Library",
+-      "file": "src/core/atelier-rule-library.txt",
++      "name": "Core Rule Library",
++      "file": "src/loom/01-core/rules/rule-library.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -4037,12 +4249,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "01-core"
+     },
+     {
+       "id": "atelier-runtime-heading",
+-      "name": "=== ⚙️ Atelier Runtime ===",
+-      "file": "src/runtime/atelier-runtime-heading.txt",
++      "name": "Runtime Section",
++      "file": "src/loom/02-atelier-runtime/atelier-runtime-category.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -4064,12 +4278,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": "category",
++      "sourceCategory": "02-atelier-runtime"
+     },
+     {
+       "id": "atelier-runtime-readme",
+-      "name": "📖 Runtime · Read Me",
+-      "file": "src/runtime/atelier-runtime-readme.txt",
++      "name": "Runtime Guide",
++      "file": "src/loom/02-atelier-runtime/runtime-guide.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -4091,12 +4307,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "02-atelier-runtime"
+     },
+     {
+       "id": "atelier-runtime-mode-reset",
+-      "name": "🔧 Runtime · Mode reset",
+-      "file": "src/runtime/atelier-runtime-mode-reset.txt",
++      "name": "Reset Runtime Mode",
++      "file": "src/loom/02-atelier-runtime/modes/reset.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -4118,12 +4336,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "02-atelier-runtime"
+     },
+     {
+       "id": "atelier-runtime-mode-setup",
+-      "name": "⚙️ Runtime · Setup",
+-      "file": "src/runtime/atelier-runtime-mode-setup.txt",
++      "name": "Setup Mode",
++      "file": "src/loom/02-atelier-runtime/modes/setup.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -4145,12 +4365,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "02-atelier-runtime"
+     },
+     {
+       "id": "atelier-runtime-mode-auto",
+-      "name": "⚙️ Runtime · Auto",
+-      "file": "src/runtime/atelier-runtime-mode-auto.txt",
++      "name": "Auto Mode",
++      "file": "src/loom/02-atelier-runtime/modes/auto.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -4172,12 +4394,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "02-atelier-runtime"
+     },
+     {
+       "id": "atelier-runtime-mode-manual",
+-      "name": "⚙️ Runtime · Manual",
+-      "file": "src/runtime/atelier-runtime-mode-manual.txt",
++      "name": "Manual Mode",
++      "file": "src/loom/02-atelier-runtime/modes/manual.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -4199,12 +4423,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "02-atelier-runtime"
+     },
+     {
+       "id": "atelier-runtime-locks-heading",
+-      "name": "=== 🔒 Runtime Category Locks ===",
+-      "file": "src/runtime/atelier-runtime-locks-heading.txt",
++      "name": "Runtime Category Locks Section",
++      "file": "src/loom/03-runtime-category-locks/runtime-category-locks-category.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -4226,12 +4452,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": "category",
++      "sourceCategory": "03-runtime-category-locks"
+     },
+     {
+       "id": "atelier-runtime-lock-stakes",
+-      "name": "🔒 Lock Stakes",
+-      "file": "src/runtime/atelier-runtime-lock-stakes.txt",
++      "name": "Lock Stakes Preference",
++      "file": "src/loom/03-runtime-category-locks/locks/stakes.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -4253,12 +4481,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "03-runtime-category-locks"
+     },
+     {
+       "id": "atelier-runtime-lock-bias",
+-      "name": "🔒 Lock Bias",
+-      "file": "src/runtime/atelier-runtime-lock-bias.txt",
++      "name": "Lock Bias Preference",
++      "file": "src/loom/03-runtime-category-locks/locks/bias.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -4280,12 +4510,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "03-runtime-category-locks"
+     },
+     {
+       "id": "atelier-runtime-lock-smut",
+-      "name": "🔒 Lock Smut",
+-      "file": "src/runtime/atelier-runtime-lock-smut.txt",
++      "name": "Lock Smut Preference",
++      "file": "src/loom/03-runtime-category-locks/locks/smut.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -4307,12 +4539,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "03-runtime-category-locks"
+     },
+     {
+       "id": "atelier-runtime-lock-violence",
+-      "name": "🔒 Lock Violence",
+-      "file": "src/runtime/atelier-runtime-lock-violence.txt",
++      "name": "Lock Violence Preference",
++      "file": "src/loom/03-runtime-category-locks/locks/violence.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -4334,12 +4568,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "03-runtime-category-locks"
+     },
+     {
+       "id": "atelier-runtime-lock-romance",
+-      "name": "🔒 Lock Romance",
+-      "file": "src/runtime/atelier-runtime-lock-romance.txt",
++      "name": "Lock Romance Preference",
++      "file": "src/loom/03-runtime-category-locks/locks/romance.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -4361,12 +4597,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "03-runtime-category-locks"
+     },
+     {
+       "id": "atelier-runtime-lock-humor",
+-      "name": "🔒 Lock Humor",
+-      "file": "src/runtime/atelier-runtime-lock-humor.txt",
++      "name": "Lock Humor Preference",
++      "file": "src/loom/03-runtime-category-locks/locks/humor.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -4388,12 +4626,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "03-runtime-category-locks"
+     },
+     {
+       "id": "atelier-runtime-lock-length",
+-      "name": "🔒 Lock Length",
+-      "file": "src/runtime/atelier-runtime-lock-length.txt",
++      "name": "Lock Length Preference",
++      "file": "src/loom/03-runtime-category-locks/locks/length.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -4415,12 +4655,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "03-runtime-category-locks"
+     },
+     {
+       "id": "atelier-runtime-lock-sensory",
+-      "name": "🔒 Lock Sensory",
+-      "file": "src/runtime/atelier-runtime-lock-sensory.txt",
++      "name": "Lock Sensory Preference",
++      "file": "src/loom/03-runtime-category-locks/locks/sensory.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -4442,12 +4684,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "03-runtime-category-locks"
+     },
+     {
+       "id": "atelier-runtime-lock-tone",
+-      "name": "🔒 Lock Tone",
+-      "file": "src/runtime/atelier-runtime-lock-tone.txt",
++      "name": "Lock Tone Preference",
++      "file": "src/loom/03-runtime-category-locks/locks/tone.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -4469,12 +4713,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "03-runtime-category-locks"
+     },
+     {
+       "id": "atelier-runtime-lock-pov",
+-      "name": "🔒 Lock POV",
+-      "file": "src/runtime/atelier-runtime-lock-pov.txt",
++      "name": "Lock Pov Preference",
++      "file": "src/loom/03-runtime-category-locks/locks/pov.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -4496,12 +4742,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "03-runtime-category-locks"
+     },
+     {
+       "id": "atelier-runtime-lock-agency",
+-      "name": "🔒 Lock Agency",
+-      "file": "src/runtime/atelier-runtime-lock-agency.txt",
++      "name": "Lock Agency Preference",
++      "file": "src/loom/03-runtime-category-locks/locks/agency.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -4523,12 +4771,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "03-runtime-category-locks"
+     },
+     {
+       "id": "atelier-runtime-lock-dialogue",
+-      "name": "🔒 Lock Dialogue",
+-      "file": "src/runtime/atelier-runtime-lock-dialogue.txt",
++      "name": "Lock Dialogue Preference",
++      "file": "src/loom/03-runtime-category-locks/locks/dialogue.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -4550,12 +4800,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "03-runtime-category-locks"
+     },
+     {
+       "id": "atelier-runtime-lock-worldbuilding",
+-      "name": "🔒 Lock WorldBuilding",
+-      "file": "src/runtime/atelier-runtime-lock-worldbuilding.txt",
++      "name": "Lock Worldbuilding Preference",
++      "file": "src/loom/03-runtime-category-locks/locks/worldbuilding.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -4577,12 +4829,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "03-runtime-category-locks"
+     },
+     {
+       "id": "atelier-runtime-lock-development",
+-      "name": "🔒 Lock Development",
+-      "file": "src/runtime/atelier-runtime-lock-development.txt",
++      "name": "Lock Development Preference",
++      "file": "src/loom/03-runtime-category-locks/locks/development.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -4604,12 +4858,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "03-runtime-category-locks"
+     },
+     {
+       "id": "atelier-runtime-lock-worldlogic",
+-      "name": "🔒 Lock WorldLogic",
+-      "file": "src/runtime/atelier-runtime-lock-worldlogic.txt",
++      "name": "Lock Worldlogic Preference",
++      "file": "src/loom/03-runtime-category-locks/locks/world-logic.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -4631,12 +4887,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "03-runtime-category-locks"
+     },
+     {
+       "id": "atelier-runtime-lock-visual",
+-      "name": "🔒 Lock Visual",
+-      "file": "src/runtime/atelier-runtime-lock-visual.txt",
++      "name": "Lock Visual Preference",
++      "file": "src/loom/03-runtime-category-locks/locks/visual.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -4658,12 +4916,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "03-runtime-category-locks"
+     },
+     {
+       "id": "atelier-runtime-selectors",
+-      "name": "🧭 Runtime · Resolve individual preference dials",
+-      "file": "src/runtime/atelier-runtime-selectors.txt",
++      "name": "Resolve Runtime Preference Dials",
++      "file": "src/loom/06-system/runtime/resolvers/preference-selectors.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -4685,12 +4945,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "atelier-runtime-state-resolver",
+-      "name": "🧩 Runtime · Rebuild selected-history configuration",
+-      "file": "src/runtime/atelier-runtime-state-resolver.txt",
++      "name": "Rebuild Runtime History State",
++      "file": "src/loom/06-system/runtime/resolvers/history-state.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -4712,12 +4974,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "atelier-runtime-policy-compiler",
+-      "name": "🧩 Runtime · Apply authored category rules",
+-      "file": "src/runtime/atelier-runtime-policy-compiler.txt",
++      "name": "Apply Runtime Category Rules",
++      "file": "src/loom/06-system/runtime/resolvers/authored-policies.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -4739,12 +5003,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "atelier-cot-deferred-compiler",
+-      "name": "🧠 Planning · Compile selected thinking focus",
+-      "file": "src/planning/atelier-cot-deferred-compiler.txt",
++      "name": "Compile Selected Planning Focus",
++      "file": "src/loom/06-system/planning/selected-focus-compiler.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -4766,12 +5032,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "atelier-commands-readme",
+-      "name": "📖 Chat Commands · Read Me",
+-      "file": "src/core/atelier-commands-readme.txt",
++      "name": "Chat Commands Guide",
++      "file": "src/loom/06-system/runtime/commands/commands-guide.txt",
+       "enabled": false,
+       "role": "system",
+       "marker": false,
+@@ -4793,12 +5061,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "atelier-commands-resolver",
+-      "name": "💬 Commands · Current task and OOC resolver",
+-      "file": "src/core/atelier-commands-resolver.txt",
++      "name": "Resolve Current Command and OOC Task",
++      "file": "src/loom/06-system/runtime/commands/current-task-resolver.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -4820,12 +5090,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "atelier-runtime-authoring-protocol",
+-      "name": "⚙️ Runtime · Alex authoring protocol",
+-      "file": "src/runtime/atelier-runtime-authoring-protocol.txt",
++      "name": "Runtime Configuration Protocol",
++      "file": "src/loom/06-system/runtime/resolvers/authoring-protocol.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -4847,12 +5119,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "atelier-reply-variation-compiler",
+-      "name": "🎲 Reply Variation · Prose inventory compiler",
+-      "file": "src/core/atelier-reply-variation-compiler.txt",
++      "name": "Compile Reply Variation",
++      "file": "src/loom/06-system/systems/reply-variation/prose-inventory-compiler.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -4874,12 +5148,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "atelier-system-engine-subheading",
+-      "name": "< 🧩 Runtime, Commands & Compilers >",
+-      "file": "src/runtime/atelier-system-engine-subheading.txt",
++      "name": "Runtime and Compiler Section",
++      "file": "src/loom/06-system/sections/system-engine.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -4901,12 +5177,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "atelier-system-core-subheading",
+-      "name": "< 🎭 Core Narration & Tools >",
+-      "file": "src/core/atelier-system-core-subheading.txt",
++      "name": "Core Narration and Tools Section",
++      "file": "src/loom/06-system/sections/system-core.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -4928,12 +5206,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "atelier-system-context-subheading",
+-      "name": "< 💾 Databank, Examples & Context >",
+-      "file": "src/core/atelier-system-context-subheading.txt",
++      "name": "Databank and Context Section",
++      "file": "src/loom/06-system/sections/system-context.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -4955,12 +5235,14 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "06-system"
+     },
+     {
+       "id": "atelier-system-handoff-subheading",
+-      "name": "< 🧭 Unused >",
+-      "file": "src/core/atelier-system-handoff-subheading.txt",
++      "name": "Assistant Handoff Section",
++      "file": "src/loom/06-system/sections/system-handoff.txt",
+       "enabled": true,
+       "role": "system",
+       "marker": false,
+@@ -4982,7 +5264,9 @@
+         "injection_order": 100,
+         "injection_trigger": [],
+         "forbid_overrides": false
+-      }
++      },
++      "loomMarker": null,
++      "sourceCategory": "06-system"
+     }
+   ],
+   "regex": [
+diff --git a/scripts/extract.mjs b/scripts/extract.mjs
+index f92f863..0b1054a 100644
+--- a/scripts/extract.mjs
++++ b/scripts/extract.mjs
+@@ -1,62 +1,37 @@
+ import fs from 'node:fs';
+ import path from 'node:path';
+-import { root, readJson, writeJson, sha, slug, sourceFile, mappedSettings } from './lib.mjs';
++import { root, readJson, sha, sourceCategories } from './lib.mjs';
+ 
+-const force = process.argv.includes('--force');
+-const source = sourceFile();
+-const data = readJson(source);
+-const manifestPath = path.join(root, 'manifest.json');
+-if (fs.existsSync(manifestPath) && !force) throw new Error('manifest.json exists; extraction would replace modular metadata. Use --force deliberately.');
+-const existingMetadata = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) : {};
+-const used = new Set();
+-const sections = ['core','preferences','runtime','planning','formatting'];
+-function section(p) {
+-  const key = `${p.identifier} ${p.name}`.toLowerCase();
+-  if (/runtime|mode|lock/.test(key)) return 'runtime';
+-  if (/pref|setting|toggle|stakes|bias|smut|violence|romance|humor|length|sensory|tone|pov|agency|dialogue|worldbuilding|development|worldlogic|visual/.test(key)) return 'preferences';
+-  if (/plan|outline|beat|scene|arc/.test(key)) return 'planning';
+-  if (/format|prefill|footer|header|output/.test(key)) return 'formatting';
+-  return sections[0];
++// Upstream reconciliation is an audit. The manifest owns paths, names, and order;
++// extraction must never classify prompts by keywords or replace modular edits.
++const manifest = readJson('manifest.json');
++const upstream = readJson(manifest.upstream.file);
++const known = new Map(manifest.blocks.map(block => [block.id, block]));
++const categories = sourceCategories(manifest);
++for (const block of manifest.blocks) {
++  const category = categories.get(block.id);
++  if (block.sourceCategory !== category || !block.file.startsWith(`src/loom/${category}/`)) {
++    throw new Error(`Invalid explicit source category for ${block.id}: ${block.file}`);
++  }
+ }
+-const blocks = data.prompts.map((p, index) => {
+-  if (!p.identifier || used.has(p.identifier)) throw new Error(`Duplicate or missing prompt identifier at ${index}`);
+-  used.add(p.identifier);
+-  const file = `src/${section(p)}/${slug(p.identifier)}.txt`;
+-  const dest = path.join(root, file);
+-  if (fs.existsSync(dest) && !force) throw new Error(`Refusing overwrite: ${file}`);
+-  fs.mkdirSync(path.dirname(dest), { recursive:true });
+-  fs.writeFileSync(dest, p.content, 'utf8');
+-  const { content, ...sourceMetadata } = p;
+-  return { id:p.identifier, name:p.name, file, enabled:p.enabled, role:p.role,
+-    marker:p.marker, injectionPosition:p.injection_position, injectionDepth:p.injection_depth,
+-    injectionOrder:p.injection_order, injectionTrigger:p.injection_trigger,
+-    sourceIndex:index, sourceContentSha256:sha(content), sourceMetadata };
+-});
+-const seenRegex = new Set();
+-const regex = data.extensions.regex_scripts.map((r, index) => {
+-  if (!r.id || seenRegex.has(r.id)) throw new Error(`Duplicate or missing regex id at ${index}`);
+-  seenRegex.add(r.id);
+-  const file = `src/regex/${String(index+1).padStart(2,'0')}-${slug(r.scriptName)}.json`;
+-  if (fs.existsSync(path.join(root, file)) && !force) throw new Error(`Refusing overwrite: ${file}`);
+-  writeJson(file, r);
+-  return { id:r.id, name:r.scriptName, file, enabled:!r.disabled, order:index, sourceSha256:sha(JSON.stringify(r)) };
+-});
+-const { prompts, prompt_order, extensions, ...settings } = data;
+-const manifest = {
+-  name:'Fleuriste', version:'0.1.0',
+-  description:existingMetadata.description || '', coverAsset:existingMetadata.coverAsset || '', coverUrl:existingMetadata.coverUrl || '',
+-  upstream:{ file:source, name:'Atelier 3.3', revision:'9', sha256:sha(fs.readFileSync(path.join(root, source))) },
+-  activeCharacterId:100001,
+-  promptOrders:prompt_order.map(o => ({ characterId:o.character_id, entries:o.order.map(e => ({ id:e.identifier, enabled:e.enabled })) })),
+-  blocks, regex, settings,
+-  compatibility:{ unsupportedSettings:Object.fromEntries(Object.entries(settings).filter(([k]) => !mappedSettings.has(k))),
+-    promptFieldsRetainedOnly:['system_prompt','injection_order','forbid_overrides','extra'],
+-    regexNotes:['SillyTavern regex literal flags and numeric placement are converted using the Lumiverse importer mapping.','Macro execution and runOnEdit timing require a real Lumiverse runtime test.'] },
+-  output:{ loom:'dist/Fleuriste.loom.json', regex:'dist/Fleuriste.regex.json' },
+-};
+-writeJson('manifest.json', manifest);
+-for (const dir of ['src/simulation/npc-thoughts','src/simulation/secrets','src/simulation/agendas','src/simulation/gm-notebook']) {
+-  fs.mkdirSync(path.join(root,dir), { recursive:true });
+-  fs.writeFileSync(path.join(root,dir,'.gitkeep'), '');
++const seen = new Set();
++const changed = [];
++const added = [];
++for (const prompt of upstream.prompts) {
++  if (!prompt.identifier || seen.has(prompt.identifier)) throw new Error(`Duplicate or missing upstream prompt identifier: ${prompt.identifier}`);
++  seen.add(prompt.identifier);
++  const block = known.get(prompt.identifier);
++  if (!block) {
++    added.push(`${prompt.identifier} (assign a Loom category in manifest.json)`);
++    continue;
++  }
++  const current = fs.readFileSync(path.join(root, block.file));
++  if (sha(current) !== sha(Buffer.from(prompt.content, 'utf8'))) changed.push(`${prompt.identifier} (${block.file})`);
+ }
+-console.log(`Extracted ${blocks.length} blocks and ${regex.length} regex scripts from ${source}`);
++const removed = manifest.blocks.filter(block => !seen.has(block.id)).map(block => block.id);
++console.log(`Audited ${upstream.prompts.length} upstream prompts against ${manifest.blocks.length} manifest blocks.`);
++for (const [label, ids] of [['Changed content', changed], ['New upstream IDs', added], ['Missing upstream IDs', removed]]) {
++  console.log(`${label}: ${ids.length}`);
++  for (const id of ids) console.log(`  ${id}`);
++}
++if (process.argv.includes('--force')) throw new Error('--force is no longer supported. Reconcile upstream changes in manifest.json and the mapped source files.');
+diff --git a/scripts/lib.mjs b/scripts/lib.mjs
+index cbc77d2..2c8cf61 100644
+--- a/scripts/lib.mjs
++++ b/scripts/lib.mjs
+@@ -16,12 +16,6 @@ export const stableUuid = value => {
+   const h = sha(value);
+   return `${h.slice(0,8)}-${h.slice(8,12)}-5${h.slice(13,16)}-a${h.slice(17,20)}-${h.slice(20,32)}`;
+ };
+-export const slug = value => value.normalize('NFKD').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 65) || 'untitled';
+-export const sourceFile = () => {
+-  const files = fs.readdirSync(path.join(root, 'base')).filter(f => /atelier/i.test(f) && /3[._ ]3/i.test(f) && /\.json$/i.test(f));
+-  if (files.length !== 1) throw new Error(`Expected one Atelier 3.3 JSON; found ${files.length}`);
+-  return `base/${files[0]}`;
+-};
+ export const mappedSettings = new Set([
+   'temperature','frequency_penalty','presence_penalty','top_p','top_k','min_p','repetition_penalty',
+   'openai_max_context','openai_max_tokens','names_behavior','send_if_empty','impersonation_prompt',
+@@ -29,6 +23,14 @@ export const mappedSettings = new Set([
+   'assistant_prefill','assistant_impersonation','use_sysprompt','squash_system_messages','media_inlining',
+   'continue_prefill','continue_postfix','function_calling','enable_web_search','seed',
+ ]);
++export const loomCategoryRoots = new Map([
++  ['interview_core_header', '01-core'],
++  ['atelier-runtime-heading', '02-atelier-runtime'],
++  ['atelier-runtime-locks-heading', '03-runtime-category-locks'],
++  ['interview_prefs_header', '04-preferences'],
++  ['interview_cot_hdr', '05-what-should-i-think-about'],
++  ['interview_system_header', '06-system'],
++]);
+ export const orderedEntries = manifest => {
+   const order = manifest.promptOrders.find(o => o.characterId === manifest.activeCharacterId);
+   if (!order) throw new Error('Active prompt order missing');
+@@ -43,9 +45,26 @@ export const orderedEntries = manifest => {
+   return entries;
+ };
+ 
+-const markers = { chatHistory:'chat_history', worldInfoBefore:'world_info_before', worldInfoAfter:'world_info_after', charDescription:'char_description', charPersonality:'char_personality', personaDescription:'persona_description', scenario:'scenario', dialogueExamples:'dialogue_examples', main:'main_prompt', enhanceDefinitions:'enhance_definitions', jailbreak:'jailbreak', nsfw:'nsfw_prompt' };
++export const sourceCategories = manifest => {
++  const activeOrder = manifest.promptOrders.find(order => order.characterId === manifest.activeCharacterId);
++  if (!activeOrder) throw new Error('Active prompt order missing');
++  const activeIds = new Set(activeOrder.entries.map(entry => entry.id));
++  const categories = new Map();
++  let rootFolder;
++  for (const { entry } of orderedEntries(manifest)) {
++    if (entry.loomMarker === 'category') {
++      rootFolder = loomCategoryRoots.get(entry.id);
++      if (!rootFolder) throw new Error(`Unmapped Loom category: ${entry.id}`);
++    }
++    if (!rootFolder) throw new Error(`Block precedes first Loom category: ${entry.id}`);
++    // Active-order omissions are appended by the compiler; file them under Core.
++    categories.set(entry.id, activeIds.has(entry.id) ? rootFolder : '01-core');
++  }
++  return categories;
++};
++
+ export function toBlock(entry, content, enabled, group) {
+-  const marker = markers[entry.id] || ((entry.name.startsWith('━') || (content.includes('@section-header true') && /^===.+===$/.test(entry.name))) ? 'category' : null);
++  const marker = entry.loomMarker;
+   const position = entry.injectionPosition === 1 ? 'in_history' : 'pre_history';
+   return {
+     id: entry.id, name: entry.name, content, role: entry.role || 'system', enabled,
+diff --git a/scripts/validate.mjs b/scripts/validate.mjs
+index 0e6c49d..09b0e11 100644
+--- a/scripts/validate.mjs
++++ b/scripts/validate.mjs
+@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+-import { root, readJson, readText, sha, orderedEntries, toRegex, mappedSettings } from './lib.mjs';
++import { root, readJson, readText, sha, orderedEntries, sourceCategories, loomCategoryRoots, toRegex, mappedSettings } from './lib.mjs';
+ import { compile } from './build.mjs';
+ 
+ export function validate({ baseline = false } = {}) {
+@@ -20,6 +20,14 @@ export function validate({ baseline = false } = {}) {
+   assert.equal(new Set(m.blocks.map(x => x.id)).size, m.blocks.length);
+   assert.equal(new Set(m.regex.map(x => x.id)).size, m.regex.length);
+   assert.equal(new Set(m.blocks.map(x => x.file)).size, m.blocks.length);
++  const categories = sourceCategories(m);
++  assert.equal(m.blocks.filter(x => x.loomMarker === 'category').length, loomCategoryRoots.size);
++  for (const block of m.blocks) {
++    assert.equal(block.sourceCategory, categories.get(block.id), `Wrong source category: ${block.id}`);
++    assert.ok(block.file.startsWith(`src/loom/${block.sourceCategory}/`), `Wrong source path: ${block.id}`);
++  }
++  const allowedMarkers = new Set([null, 'category', 'chat_history', 'world_info_before', 'world_info_after', 'char_description', 'char_personality', 'persona_description', 'scenario', 'dialogue_examples', 'main_prompt', 'enhance_definitions', 'jailbreak', 'nsfw_prompt']);
++  for (const block of m.blocks) assert.ok(Object.hasOwn(block, 'loomMarker') && allowedMarkers.has(block.loomMarker), `Invalid Loom marker: ${block.id}`);
+   assert.equal(new Set(m.regex.map(x => x.file)).size, m.regex.length);
+   const upstream = readJson(m.upstream.file);
+   assert.equal(sha(fs.readFileSync(path.join(root,m.upstream.file))), m.upstream.sha256, 'Upstream source changed');
+@@ -63,6 +71,7 @@ export function validate({ baseline = false } = {}) {
+     assert.deepEqual(b.injectionTrigger, entry.injectionTrigger);
+     assert.equal(b.position, entry.injectionPosition === 1 ? 'in_history' : 'pre_history');
+     assert.equal(b.depth, entry.injectionPosition === 1 ? entry.injectionDepth : 0);
++    assert.equal(b.marker, entry.loomMarker);
+     assert.ok(b.marker === null || typeof b.marker === 'string');
+     assert.ok(b.group === null || loom.blocks.some(x => x.id === b.group && x.marker === 'category'));
+   }
+diff --git a/tests/build.test.mjs b/tests/build.test.mjs
+index 4d0128a..3db83ed 100644
+--- a/tests/build.test.mjs
++++ b/tests/build.test.mjs
+@@ -2,7 +2,7 @@ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import fs from 'node:fs';
+ import path from 'node:path';
+-import { root, readJson, readText, sha } from '../scripts/lib.mjs';
++import { root, readJson, readText, sha, sourceCategories, loomCategoryRoots } from '../scripts/lib.mjs';
+ import { compile } from '../scripts/build.mjs';
+ import { validate } from '../scripts/validate.mjs';
+ 
+@@ -10,10 +10,50 @@ test('source inventory and native outputs validate', () => {
+   assert.deepEqual(validate(), { blocks:142, regex:47, active:100001 });
+ });
+ 
++test('semantic reorganization preserves the pre-refactor runtime contract', () => {
++  const manifest = readJson('manifest.json');
++  const baseline = readJson('tests/fixtures/pre-refactor.json');
++  assert.equal(manifest.blocks.length, 142);
++  assert.equal(manifest.regex.length, 47);
++  assert.deepEqual(Object.keys(baseline.blockContentSha256), manifest.blocks.map(block => block.id));
++  for (const block of manifest.blocks) {
++    assert.equal(sha(fs.readFileSync(path.join(root, block.file))), baseline.blockContentSha256[block.id], `${block.id}: prompt bytes changed`);
++    const { file, name, loomMarker, sourceCategory, ...sourceFields } = block;
++    assert.equal(sha(JSON.stringify(sourceFields)), baseline.blockMetadataSha256[block.id], `${block.id}: source identity or injection metadata changed`);
++    assert.match(file, /^src\/[a-z0-9/-]+\.txt$/);
++    assert.match(path.basename(file), /^[a-z0-9]+(?:-[a-z0-9]+)*\.txt$/);
++  }
++  const { loom, regex } = compile(manifest);
++  const structuralLoom = structuredClone(loom);
++  for (const block of structuralLoom.blocks) delete block.name;
++  assert.equal(sha(JSON.stringify(structuralLoom)), baseline.loomExceptDisplayNamesSha256,
++    'Compiled block order, content, state, marker, grouping, injection, or settings changed');
++  assert.equal(sha(JSON.stringify(regex)), baseline.regexSha256, 'Regex output changed');
++  assert.deepEqual(compile(manifest), compile(manifest), 'Build is not deterministic');
++});
++
++test('six Loom category roots preserve the complete compiled output', () => {
++  const manifest = readJson('manifest.json');
++  const baseline = readJson('tests/fixtures/pre-category-layout.json');
++  const { loom, regex } = compile(manifest);
++  assert.equal(sha(JSON.stringify(loom)), baseline.loomSha256);
++  assert.equal(sha(JSON.stringify(regex)), baseline.regexSha256);
++  assert.deepEqual(Object.fromEntries(loom.blocks.map(block => [block.id, block.name])), baseline.displayNames);
++  assert.deepEqual(loom.blocks.filter(block => block.marker === 'category').map(block => block.id), [...loomCategoryRoots.keys()]);
++  const categories = sourceCategories(manifest);
++  for (const block of manifest.blocks) {
++    assert.equal(block.sourceCategory, categories.get(block.id));
++    assert.ok(block.file.startsWith(`src/loom/${block.sourceCategory}/`));
++  }
++  const active = new Set(manifest.promptOrders.find(order => order.characterId === 100001).entries.map(entry => entry.id));
++  assert.deepEqual(manifest.blocks.filter(block => !active.has(block.id)).map(block => block.id),
++    ['atelier_char_anchor', 'atelier_dynamic_prog', '8f749eca-60f3-48b8-a79b-22a2d236cef4']);
++});
++
+ test('preset metadata compiles from manifest and cover asset exists', () => {
+   const manifest = readJson('manifest.json');
+   const loom = compile(manifest).loom;
+-  assert.equal(manifest.description, "Fleuriste is a modular roleplay framework built on Atelier's storytelling foundation. Vivid, concise prose meets a living world of independent characters, lasting consequences, and secrets that bloom in their own time.");
++  assert.ok(manifest.description.length > 0);
+   assert.equal(loom.description, manifest.description);
+   assert.equal(loom.coverUrl, manifest.coverUrl);
+   assert.equal(new URL(loom.coverUrl).protocol, 'https:');

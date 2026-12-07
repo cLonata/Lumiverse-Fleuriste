@@ -1,34 +1,38 @@
 # Fleuriste
 
-Fleuriste is a modular, lossless source project for Atelier 3.3 Revision 9. It builds two independent Lumiverse imports: `dist/Fleuriste.loom.json` for Loom Builder and `dist/Fleuriste.regex.json` for Regex Scripts. Atelier 2.1 and Freaky Frankenstein 5.6 are reference files only. No simulation modules are active.
+Fleuriste is a modular prompt project at version 0.1.0. Its approved fresh canvas contains eight host-context insertion markers and no authored narrative instructions or regex scripts. Branding and cover remain preserved; new blocks require individual discussion and approval.
 
-## Layout and editing
+## Source layout
 
-- `base/` holds untouched upstream JSON.
-- `src/core`, `preferences`, `runtime`, `planning`, and `formatting` hold one exact UTF-8 prompt body per `.txt` file. Edit these files to change prompt content; macro syntax is copied as text and never evaluated by the build.
-- `src/regex/` holds one editable SillyTavern source script per JSON file. Edit its `findRegex`, `replaceString`, flags, placement, targeting, and other fields there. Edit the matching manifest regex entry's `enabled` or `name` for effective state or display name.
-- `manifest.json` owns identities, display names, metadata, settings, source order configurations, and output paths. Edit a block's `name`, `role`, or `enabled` there. For a block present in the active order, edit that order entry's `enabled` value to change its effective enabled state. Its initial value comes from Atelier's `prompt_order`, which can differ from the prompt definition.
-- `manifest.json` also owns the Loom `description`, `coverAsset`, and public `coverUrl`. The build copies the description and URL into every Loom export; validation checks that the local WebP exists and that its raw GitHub URL matches.
-- `src/simulation/` contains empty folders for future NPC thoughts, secrets, agendas, and GM Notebook modules. Add those as separate manifest entries later; upstream prompt files need no edits.
+- manifest.json: metadata, explicit marker order, settings and export paths.
+- src/loom/context/: empty structural sources for host-context insertion.
+- assets/: unchanged cover asset.
+- base/: untouched upstream references, never build inputs.
+- scripts/ and tests/: dependency-free Node.js build, validation and regression infrastructure.
+- baselines/fresh-canvas/: exact pre-initialization working tree, index, patches, history bundle and hashes.
+- dist/: generated Loom and Regex exports tracked alongside source; other generated files are ignored.
 
-## Ordering
+## Commands and imports
 
-Set `activeCharacterId` in `manifest.json` to select an upstream `promptOrders` configuration. `100001` is the initial choice, matching Lumiverse's highest character ID legacy importer selection. This order contains 139 entries. The three definitions omitted by that order are retained and appended in their original definition order, matching the importer's fallback. All 142 definitions remain editable and compiled. To reorder, move entries in the selected `promptOrders[].entries` array. Stable block IDs are the upstream identifiers.
+Use Node.js with ES modules and its built-in test runner. No dependencies are required. Run `npm run build`, `npm run validate` and `npm test`. Use npm.cmd in PowerShell if execution policy blocks npm.ps1.
 
-## Commands
+`npm run validate -- --baseline` validates the current canvas and reconstructs the historical working tree under repository-local .tmp/ to run its original validator and five tests. The four current tests also include historical validation. Existing fixtures are unchanged. See [recovery instructions](baselines/fresh-canvas/README.md).
 
-Run `npm run build`, `npm run validate`, and `npm test`. `npm run validate -- --baseline` additionally requires exact original prompt content and regex objects; use it before intentional edits or after a fresh extraction. Ordinary validation permits intentional modular edits while checking source provenance, references, ordering, schemas, and compiled outputs. Build reads only the manifest and modular files. It does not read `base/`.
+`npm run extract` remains a read-only upstream audit. Removed upstream IDs are historical candidates, not missing features or approval to restore them. --force remains unsupported.
 
-`npm run extract` is a bootstrap command and refuses to replace an existing manifest or modular file. To deliberately rebootstrap from a newer Atelier source, first back up or branch the project, place the new source in `base/`, review `scripts/lib.mjs` source discovery, then run `npm run extract -- --force`, review the diff, build, and validate. `--force` replaces modular edits. Do not change the original files under `base/`.
+Build produces dist/Fleuriste.loom.json for Loom Builder and dist/Fleuriste.regex.json for Regex Scripts. The regex export contains an empty list; no regex installation is needed for this canvas. Local compilation/schema checks do not establish live import or generation compatibility. Marker-only imports, context insertion and empty-setting fallback remain unverified in Lumiverse.
 
-## Import
+## Branch artifact publication
 
-Import `Fleuriste.loom.json` through Loom Builder's native Loom preset import. Import `Fleuriste.regex.json` through the Regex Scripts import UI. The regex export is independent and is not embedded in the Loom preset. Imported regex scripts are global by default; enable or scope them in Lumiverse as needed.
+Clonata QOL selects the main or staging channel in cLonata/Lumiverse-Fleuriste, resolves that branch to a commit, and downloads dist/Fleuriste.loom.json at that commit.
 
-## Conversion notes
+Edit source, run the build, run validation and tests, commit source and both generated JSON artifacts together, then push the selected branch. CI repeats these checks and rejects missing or stale tracked artifacts. Publication is the branch push.
 
-The Loom output follows `frontend/src/lib/loom/types.ts` and `service.ts`; the regex output follows `frontend/src/types/regex.ts` and the server regex importer/exporter. Prompt IDs remain stable. Six explicit `@section-header true` prompts become Loom category blocks, with subsequent blocks grouped under them. Their exact source text remains in the compiled block; Lumiverse may skip category content at runtime. Known structural prompts become Loom markers. Empty legacy roles become `system`. `injection_position: 1` becomes `in_history`; position `0` becomes `pre_history`. Legacy `injection_order`, `system_prompt`, `forbid_overrides`, and `extra` have no direct Loom block properties and remain in manifest source metadata.
+## Documentation
 
-Supported sampler and behavior settings are mapped to native Loom settings. `manifest.compatibility.unsupportedSettings` lists every remaining source setting and its original value, including `top_a`, `wi_format`, `scenario_format`, `personality_format`, `tool_reasoning_mode`, and image options. Lumiverse does not expose direct counterparts for those in `LoomPreset`. The imported preset may therefore differ from SillyTavern in those behaviors. The legacy regex literal is split into pattern and flags; numeric placements and macro modes use Lumiverse's importer mappings. Regex script IDs become stable, normalized `script_id` values; the original IDs are retained in script metadata. Exact source regex objects remain in `src/regex/`.
-
-These checks prove structural preservation and native JSON shape. Macro support, substitution timing, regex `runOnEdit`, actual execution order, depth behavior, and the impact of unsupported settings require a real Lumiverse import and runtime test. No application repository, installed preset, chat, or server setting is changed by these scripts.
+- [Architecture](docs/architecture.md): approved decisions, admission principles and compatibility limits.
+- [Roadmap](docs/roadmap.md): completed M-00 and FC-00; unapproved future work.
+- [Block map](docs/block-map.md): current marker inventory.
+- [Initialization record](docs/fresh-canvas-initialization.md): baseline, changes and verification.
+- [Research reference](docs/research/comparative-rp-preset-architecture.md): unchanged evidence; search relevant sections only.
+- [Agent instructions](AGENTS.md): workflow and targeted reading.

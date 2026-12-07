@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { root, readJson, readText, sha, orderedEntries, toRegex, mappedSettings } from './lib.mjs';
 import { compile } from './build.mjs';
+import { validateHistorical } from './validate-historical.mjs';
 
 export function validate({ baseline = false } = {}) {
   const m = readJson('manifest.json');
@@ -20,34 +21,47 @@ export function validate({ baseline = false } = {}) {
   assert.equal(new Set(m.blocks.map(x => x.id)).size, m.blocks.length);
   assert.equal(new Set(m.regex.map(x => x.id)).size, m.regex.length);
   assert.equal(new Set(m.blocks.map(x => x.file)).size, m.blocks.length);
-  assert.equal(new Set(m.regex.map(x => x.file)).size, m.regex.length);
-  const upstream = readJson(m.upstream.file);
-  assert.equal(sha(fs.readFileSync(path.join(root,m.upstream.file))), m.upstream.sha256, 'Upstream source changed');
-  assert.equal(m.blocks.length, upstream.prompts.length);
-  assert.equal(m.regex.length, upstream.extensions.regex_scripts.length);
-  assert.deepEqual(m.settings, Object.fromEntries(Object.entries(upstream).filter(([k]) => !['prompts','prompt_order','extensions'].includes(k))));
-  assert.deepEqual(m.compatibility.unsupportedSettings, Object.fromEntries(Object.entries(m.settings).filter(([k]) => !mappedSettings.has(k))));
-  for (const [i,e] of m.blocks.entries()) {
-    assert.equal(e.id, upstream.prompts[i].identifier);
-    assert.deepEqual(e.sourceMetadata, Object.fromEntries(Object.entries(upstream.prompts[i]).filter(([k]) => k !== 'content')));
-    assert.equal(e.sourceContentSha256, sha(upstream.prompts[i].content));
-    assert.equal(typeof readText(e.file), 'string');
-    if (baseline) assert.equal(readText(e.file), upstream.prompts[i].content, `Changed source content: ${e.id}`);
-  }
-  for (const [i,e] of m.regex.entries()) {
-    assert.equal(e.id, upstream.extensions.regex_scripts[i].id);
-    assert.equal(e.sourceSha256, sha(JSON.stringify(upstream.extensions.regex_scripts[i])));
-    if (baseline) assert.deepEqual(readJson(e.file), upstream.extensions.regex_scripts[i]);
+  const expected = new Map([
+    ['worldInfoBefore', 'world_info_before'], ['personaDescription', 'persona_description'],
+    ['charDescription', 'char_description'], ['charPersonality', 'char_personality'],
+    ['scenario', 'scenario'], ['worldInfoAfter', 'world_info_after'],
+    ['dialogueExamples', 'dialogue_examples'], ['chatHistory', 'chat_history'],
+  ]);
+  assert.deepEqual(new Set(m.blocks.map(b => b.id)), new Set(expected.keys()));
+  assert.deepEqual(m.regex, [], 'Fresh canvas has no regex scripts');
+  for (const block of m.blocks) {
+    assert.equal(block.loomMarker, expected.get(block.id));
+    assert.equal(block.sourceCategory, 'context');
+    assert.match(block.file, /^src\/loom\/context\/[a-z-]+\.txt$/);
+    assert.equal(readText(block.file), '', 'Context markers must not contain authored instructions');
+    assert.equal(block.enabled, true);
   }
   for (const order of m.promptOrders) {
-    const original = upstream.prompt_order.find(x => x.character_id === order.characterId);
-    assert.ok(original);
-    assert.deepEqual(order.entries, original.order.map(x => ({ id:x.identifier, enabled:x.enabled })));
-    assert.equal(new Set(order.entries.map(x => x.id)).size, order.entries.length);
-    for (const e of order.entries) assert.ok(m.blocks.some(x => x.id === e.id));
+    assert.deepEqual(order.entries, [...expected.keys()].map(id => ({ id, enabled:true })));
   }
+  const record = readJson('baselines/fresh-canvas/record.json');
+  assert.equal(m.version, record.version);
+  assert.equal(readJson('package.json').version, record.packageVersion);
+  for (const file of Object.keys(record.files).filter(f => f.startsWith('base/') || f.startsWith('assets/') || f === 'docs/research/comparative-rp-preset-architecture.md')) {
+    assert.equal(sha(fs.readFileSync(path.join(root, file))), record.files[file], file + ' changed');
+  }
+  assert.equal(sha(fs.readFileSync(path.join(root, m.upstream.file))), m.upstream.sha256);
+  assert.deepEqual(m.compatibility.unsupportedSettings, Object.fromEntries(Object.entries(m.settings).filter(([k]) => !mappedSettings.has(k))));
+  for (const key of ['impersonation_prompt','new_chat_prompt','new_group_chat_prompt','new_example_chat_prompt','continue_nudge_prompt','group_nudge_prompt','scenario_format','personality_format','wi_format','continue_postfix','empty_send_nudge_prompt','send_if_empty','assistant_prefill','assistant_impersonation']) {
+    assert.equal(m.settings[key], '', 'Instruction-bearing setting: ' + key);
+  }
+  if (baseline) validateHistorical();
   const { loom, regex } = compile(m);
   assert.equal(loom.schemaVersion, 1);
+  assert.equal(loom.samplerOverrides.enabled, false, 'Generation settings come from the host/model configuration');
+  for (const block of loom.blocks) {
+    assert.equal(block.isLocked, true);
+    assert.equal(block.group, null);
+    assert.equal(block.position, 'pre_history');
+  }
+  assert.deepEqual(loom.promptVariables, {});
+  assert.deepEqual(loom.modelProfiles, {});
+  for (const value of Object.values(loom.promptBehavior)) assert.equal(value, '');
   assert.equal(loom.description, m.description);
   assert.equal(loom.coverUrl, m.coverUrl);
   assert.equal(typeof loom.id, 'string');
@@ -63,6 +77,7 @@ export function validate({ baseline = false } = {}) {
     assert.deepEqual(b.injectionTrigger, entry.injectionTrigger);
     assert.equal(b.position, entry.injectionPosition === 1 ? 'in_history' : 'pre_history');
     assert.equal(b.depth, entry.injectionPosition === 1 ? entry.injectionDepth : 0);
+    assert.equal(b.marker, entry.loomMarker);
     assert.ok(b.marker === null || typeof b.marker === 'string');
     assert.ok(b.group === null || loom.blocks.some(x => x.id === b.group && x.marker === 'category'));
   }

@@ -1,0 +1,584 @@
+diff --git a/src/core/atelier-char-anchor.txt b/src/loom/01-core/characters/character-anchor.txt
+similarity index 100%
+rename from src/core/atelier-char-anchor.txt
+rename to src/loom/01-core/characters/character-anchor.txt
+diff --git a/src/formatting/interview-core-header.txt b/src/loom/01-core/core-category.txt
+similarity index 100%
+rename from src/formatting/interview-core-header.txt
+rename to src/loom/01-core/core-category.txt
+diff --git a/src/core/interview-unrestricted.txt b/src/loom/01-core/foundations/unrestricted-content.txt
+similarity index 100%
+rename from src/core/interview-unrestricted.txt
+rename to src/loom/01-core/foundations/unrestricted-content.txt
+diff --git a/src/core/interview-varinit.txt b/src/loom/01-core/initialization/initialize-prompt-variables.txt
+similarity index 100%
+rename from src/core/interview-varinit.txt
+rename to src/loom/01-core/initialization/initialize-prompt-variables.txt
+diff --git a/src/core/atelier-rule-library.txt b/src/loom/01-core/rules/rule-library.txt
+similarity index 100%
+rename from src/core/atelier-rule-library.txt
+rename to src/loom/01-core/rules/rule-library.txt
+diff --git a/src/core/atelier-dynamic-prog.txt b/src/loom/01-core/world/dynamic-progression.txt
+similarity index 100%
+rename from src/core/atelier-dynamic-prog.txt
+rename to src/loom/01-core/world/dynamic-progression.txt
+diff --git a/src/core/8f749eca-60f3-48b8-a79b-22a2d236cef4.txt b/src/loom/01-core/world/living-world.txt
+similarity index 100%
+rename from src/core/8f749eca-60f3-48b8-a79b-22a2d236cef4.txt
+rename to src/loom/01-core/world/living-world.txt
+diff --git a/src/runtime/atelier-runtime-heading.txt b/src/loom/02-atelier-runtime/atelier-runtime-category.txt
+similarity index 100%
+rename from src/runtime/atelier-runtime-heading.txt
+rename to src/loom/02-atelier-runtime/atelier-runtime-category.txt
+diff --git a/src/runtime/atelier-runtime-mode-auto.txt b/src/loom/02-atelier-runtime/modes/auto.txt
+similarity index 100%
+rename from src/runtime/atelier-runtime-mode-auto.txt
+rename to src/loom/02-atelier-runtime/modes/auto.txt
+diff --git a/src/runtime/atelier-runtime-mode-manual.txt b/src/loom/02-atelier-runtime/modes/manual.txt
+similarity index 100%
+rename from src/runtime/atelier-runtime-mode-manual.txt
+rename to src/loom/02-atelier-runtime/modes/manual.txt
+diff --git a/src/runtime/atelier-runtime-mode-reset.txt b/src/loom/02-atelier-runtime/modes/reset.txt
+similarity index 100%
+rename from src/runtime/atelier-runtime-mode-reset.txt
+rename to src/loom/02-atelier-runtime/modes/reset.txt
+diff --git a/src/runtime/atelier-runtime-mode-setup.txt b/src/loom/02-atelier-runtime/modes/setup.txt
+similarity index 100%
+rename from src/runtime/atelier-runtime-mode-setup.txt
+rename to src/loom/02-atelier-runtime/modes/setup.txt
+diff --git a/src/runtime/atelier-runtime-readme.txt b/src/loom/02-atelier-runtime/runtime-guide.txt
+similarity index 100%
+rename from src/runtime/atelier-runtime-readme.txt
+rename to src/loom/02-atelier-runtime/runtime-guide.txt
+diff --git a/src/runtime/atelier-runtime-lock-agency.txt b/src/loom/03-runtime-category-locks/locks/agency.txt
+similarity index 100%
+rename from src/runtime/atelier-runtime-lock-agency.txt
+rename to src/loom/03-runtime-category-locks/locks/agency.txt
+diff --git a/src/runtime/atelier-runtime-lock-bias.txt b/src/loom/03-runtime-category-locks/locks/bias.txt
+similarity index 100%
+rename from src/runtime/atelier-runtime-lock-bias.txt
+rename to src/loom/03-runtime-category-locks/locks/bias.txt
+diff --git a/src/runtime/atelier-runtime-lock-development.txt b/src/loom/03-runtime-category-locks/locks/development.txt
+similarity index 100%
+rename from src/runtime/atelier-runtime-lock-development.txt
+rename to src/loom/03-runtime-category-locks/locks/development.txt
+diff --git a/src/runtime/atelier-runtime-lock-dialogue.txt b/src/loom/03-runtime-category-locks/locks/dialogue.txt
+similarity index 100%
+rename from src/runtime/atelier-runtime-lock-dialogue.txt
+rename to src/loom/03-runtime-category-locks/locks/dialogue.txt
+diff --git a/src/runtime/atelier-runtime-lock-humor.txt b/src/loom/03-runtime-category-locks/locks/humor.txt
+similarity index 100%
+rename from src/runtime/atelier-runtime-lock-humor.txt
+rename to src/loom/03-runtime-category-locks/locks/humor.txt
+diff --git a/src/runtime/atelier-runtime-lock-length.txt b/src/loom/03-runtime-category-locks/locks/length.txt
+similarity index 100%
+rename from src/runtime/atelier-runtime-lock-length.txt
+rename to src/loom/03-runtime-category-locks/locks/length.txt
+diff --git a/src/runtime/atelier-runtime-lock-pov.txt b/src/loom/03-runtime-category-locks/locks/pov.txt
+similarity index 100%
+rename from src/runtime/atelier-runtime-lock-pov.txt
+rename to src/loom/03-runtime-category-locks/locks/pov.txt
+diff --git a/src/runtime/atelier-runtime-lock-romance.txt b/src/loom/03-runtime-category-locks/locks/romance.txt
+similarity index 100%
+rename from src/runtime/atelier-runtime-lock-romance.txt
+rename to src/loom/03-runtime-category-locks/locks/romance.txt
+diff --git a/src/runtime/atelier-runtime-lock-sensory.txt b/src/loom/03-runtime-category-locks/locks/sensory.txt
+similarity index 100%
+rename from src/runtime/atelier-runtime-lock-sensory.txt
+rename to src/loom/03-runtime-category-locks/locks/sensory.txt
+diff --git a/src/runtime/atelier-runtime-lock-smut.txt b/src/loom/03-runtime-category-locks/locks/smut.txt
+similarity index 100%
+rename from src/runtime/atelier-runtime-lock-smut.txt
+rename to src/loom/03-runtime-category-locks/locks/smut.txt
+diff --git a/src/runtime/atelier-runtime-lock-stakes.txt b/src/loom/03-runtime-category-locks/locks/stakes.txt
+similarity index 100%
+rename from src/runtime/atelier-runtime-lock-stakes.txt
+rename to src/loom/03-runtime-category-locks/locks/stakes.txt
+diff --git a/src/runtime/atelier-runtime-lock-tone.txt b/src/loom/03-runtime-category-locks/locks/tone.txt
+similarity index 100%
+rename from src/runtime/atelier-runtime-lock-tone.txt
+rename to src/loom/03-runtime-category-locks/locks/tone.txt
+diff --git a/src/runtime/atelier-runtime-lock-violence.txt b/src/loom/03-runtime-category-locks/locks/violence.txt
+similarity index 100%
+rename from src/runtime/atelier-runtime-lock-violence.txt
+rename to src/loom/03-runtime-category-locks/locks/violence.txt
+diff --git a/src/runtime/atelier-runtime-lock-visual.txt b/src/loom/03-runtime-category-locks/locks/visual.txt
+similarity index 100%
+rename from src/runtime/atelier-runtime-lock-visual.txt
+rename to src/loom/03-runtime-category-locks/locks/visual.txt
+diff --git a/src/runtime/atelier-runtime-lock-worldlogic.txt b/src/loom/03-runtime-category-locks/locks/world-logic.txt
+similarity index 100%
+rename from src/runtime/atelier-runtime-lock-worldlogic.txt
+rename to src/loom/03-runtime-category-locks/locks/world-logic.txt
+diff --git a/src/runtime/atelier-runtime-lock-worldbuilding.txt b/src/loom/03-runtime-category-locks/locks/worldbuilding.txt
+similarity index 100%
+rename from src/runtime/atelier-runtime-lock-worldbuilding.txt
+rename to src/loom/03-runtime-category-locks/locks/worldbuilding.txt
+diff --git a/src/runtime/atelier-runtime-locks-heading.txt b/src/loom/03-runtime-category-locks/runtime-category-locks-category.txt
+similarity index 100%
+rename from src/runtime/atelier-runtime-locks-heading.txt
+rename to src/loom/03-runtime-category-locks/runtime-category-locks-category.txt
+diff --git a/src/preferences/interview-agency-mid.txt b/src/loom/04-preferences/agency/collaborative.txt
+similarity index 100%
+rename from src/preferences/interview-agency-mid.txt
+rename to src/loom/04-preferences/agency/collaborative.txt
+diff --git a/src/preferences/interview-agency-hdr.txt b/src/loom/04-preferences/agency/header.txt
+similarity index 100%
+rename from src/preferences/interview-agency-hdr.txt
+rename to src/loom/04-preferences/agency/header.txt
+diff --git a/src/preferences/interview-agency-ai.txt b/src/loom/04-preferences/agency/narrator-led.txt
+similarity index 100%
+rename from src/preferences/interview-agency-ai.txt
+rename to src/loom/04-preferences/agency/narrator-led.txt
+diff --git a/src/preferences/interview-agency-user.txt b/src/loom/04-preferences/agency/player-led.txt
+similarity index 100%
+rename from src/preferences/interview-agency-user.txt
+rename to src/loom/04-preferences/agency/player-led.txt
+diff --git a/src/core/interview-chardev-high.txt b/src/loom/04-preferences/character-development/active-growth.txt
+similarity index 100%
+rename from src/core/interview-chardev-high.txt
+rename to src/loom/04-preferences/character-development/active-growth.txt
+diff --git a/src/core/interview-chardev-hdr.txt b/src/loom/04-preferences/character-development/header.txt
+similarity index 100%
+rename from src/core/interview-chardev-hdr.txt
+rename to src/loom/04-preferences/character-development/header.txt
+diff --git a/src/core/interview-chardev-mid.txt b/src/loom/04-preferences/character-development/natural-growth.txt
+similarity index 100%
+rename from src/core/interview-chardev-mid.txt
+rename to src/loom/04-preferences/character-development/natural-growth.txt
+diff --git a/src/preferences/interview-chardev-low.txt b/src/loom/04-preferences/character-development/static.txt
+similarity index 100%
+rename from src/preferences/interview-chardev-low.txt
+rename to src/loom/04-preferences/character-development/static.txt
+diff --git a/src/preferences/interview-dialogue-mid.txt b/src/loom/04-preferences/dialogue/balanced.txt
+similarity index 100%
+rename from src/preferences/interview-dialogue-mid.txt
+rename to src/loom/04-preferences/dialogue/balanced.txt
+diff --git a/src/preferences/interview-dialogue-heavy.txt b/src/loom/04-preferences/dialogue/dialogue-heavy.txt
+similarity index 100%
+rename from src/preferences/interview-dialogue-heavy.txt
+rename to src/loom/04-preferences/dialogue/dialogue-heavy.txt
+diff --git a/src/preferences/interview-dialogue-hdr.txt b/src/loom/04-preferences/dialogue/header.txt
+similarity index 100%
+rename from src/preferences/interview-dialogue-hdr.txt
+rename to src/loom/04-preferences/dialogue/header.txt
+diff --git a/src/preferences/interview-dialogue-narration.txt b/src/loom/04-preferences/dialogue/narration-heavy.txt
+similarity index 100%
+rename from src/preferences/interview-dialogue-narration.txt
+rename to src/loom/04-preferences/dialogue/narration-heavy.txt
+diff --git a/src/preferences/interview-humor-high.txt b/src/loom/04-preferences/humor/active.txt
+similarity index 100%
+rename from src/preferences/interview-humor-high.txt
+rename to src/loom/04-preferences/humor/active.txt
+diff --git a/src/preferences/interview-humor-hdr.txt b/src/loom/04-preferences/humor/header.txt
+similarity index 100%
+rename from src/preferences/interview-humor-hdr.txt
+rename to src/loom/04-preferences/humor/header.txt
+diff --git a/src/preferences/interview-humor-low.txt b/src/loom/04-preferences/humor/none.txt
+similarity index 100%
+rename from src/preferences/interview-humor-low.txt
+rename to src/loom/04-preferences/humor/none.txt
+diff --git a/src/preferences/interview-humor-mid.txt b/src/loom/04-preferences/humor/occasional.txt
+similarity index 100%
+rename from src/preferences/interview-humor-mid.txt
+rename to src/loom/04-preferences/humor/occasional.txt
+diff --git a/src/preferences/interview-pov-char.txt b/src/loom/04-preferences/point-of-view/first-person-character.txt
+similarity index 100%
+rename from src/preferences/interview-pov-char.txt
+rename to src/loom/04-preferences/point-of-view/first-person-character.txt
+diff --git a/src/preferences/interview-pov-hdr.txt b/src/loom/04-preferences/point-of-view/header.txt
+similarity index 100%
+rename from src/preferences/interview-pov-hdr.txt
+rename to src/loom/04-preferences/point-of-view/header.txt
+diff --git a/src/preferences/interview-pov-you.txt b/src/loom/04-preferences/point-of-view/second-person.txt
+similarity index 100%
+rename from src/preferences/interview-pov-you.txt
+rename to src/loom/04-preferences/point-of-view/second-person.txt
+diff --git a/src/preferences/interview-pov-author.txt b/src/loom/04-preferences/point-of-view/third-person-narrator.txt
+similarity index 100%
+rename from src/preferences/interview-pov-author.txt
+rename to src/loom/04-preferences/point-of-view/third-person-narrator.txt
+diff --git a/src/preferences/interview-prefs-header.txt b/src/loom/04-preferences/preferences-category.txt
+similarity index 100%
+rename from src/preferences/interview-prefs-header.txt
+rename to src/loom/04-preferences/preferences-category.txt
+diff --git a/src/core/interview-rlen-hdr.txt b/src/loom/04-preferences/response-length/header.txt
+similarity index 100%
+rename from src/core/interview-rlen-hdr.txt
+rename to src/loom/04-preferences/response-length/header.txt
+diff --git a/src/core/interview-rlen-high.txt b/src/loom/04-preferences/response-length/long.txt
+similarity index 100%
+rename from src/core/interview-rlen-high.txt
+rename to src/loom/04-preferences/response-length/long.txt
+diff --git a/src/core/interview-rlen-mid.txt b/src/loom/04-preferences/response-length/medium.txt
+similarity index 100%
+rename from src/core/interview-rlen-mid.txt
+rename to src/loom/04-preferences/response-length/medium.txt
+diff --git a/src/core/interview-rlen-low.txt b/src/loom/04-preferences/response-length/short.txt
+similarity index 100%
+rename from src/core/interview-rlen-low.txt
+rename to src/loom/04-preferences/response-length/short.txt
+diff --git a/src/preferences/interview-romance-skip.txt b/src/loom/04-preferences/romance/disabled.txt
+similarity index 100%
+rename from src/preferences/interview-romance-skip.txt
+rename to src/loom/04-preferences/romance/disabled.txt
+diff --git a/src/preferences/interview-romance-hdr.txt b/src/loom/04-preferences/romance/header.txt
+similarity index 100%
+rename from src/preferences/interview-romance-hdr.txt
+rename to src/loom/04-preferences/romance/header.txt
+diff --git a/src/preferences/interview-romance-mid.txt b/src/loom/04-preferences/romance/open.txt
+similarity index 100%
+rename from src/preferences/interview-romance-mid.txt
+rename to src/loom/04-preferences/romance/open.txt
+diff --git a/src/preferences/interview-romance-high.txt b/src/loom/04-preferences/romance/slow-burn.txt
+similarity index 100%
+rename from src/preferences/interview-romance-high.txt
+rename to src/loom/04-preferences/romance/slow-burn.txt
+diff --git a/src/preferences/interview-sensory-hdr.txt b/src/loom/04-preferences/sensory-detail/header.txt
+similarity index 100%
+rename from src/preferences/interview-sensory-hdr.txt
+rename to src/loom/04-preferences/sensory-detail/header.txt
+diff --git a/src/preferences/interview-sensory-high.txt b/src/loom/04-preferences/sensory-detail/immersive.txt
+similarity index 100%
+rename from src/preferences/interview-sensory-high.txt
+rename to src/loom/04-preferences/sensory-detail/immersive.txt
+diff --git a/src/preferences/interview-sensory-low.txt b/src/loom/04-preferences/sensory-detail/minimal.txt
+similarity index 100%
+rename from src/preferences/interview-sensory-low.txt
+rename to src/loom/04-preferences/sensory-detail/minimal.txt
+diff --git a/src/preferences/interview-sensory-mid.txt b/src/loom/04-preferences/sensory-detail/standard.txt
+similarity index 100%
+rename from src/preferences/interview-sensory-mid.txt
+rename to src/loom/04-preferences/sensory-detail/standard.txt
+diff --git a/src/preferences/interview-smut-skip.txt b/src/loom/04-preferences/sexual-content/disabled.txt
+similarity index 100%
+rename from src/preferences/interview-smut-skip.txt
+rename to src/loom/04-preferences/sexual-content/disabled.txt
+diff --git a/src/preferences/interview-smut-hdr.txt b/src/loom/04-preferences/sexual-content/header.txt
+similarity index 100%
+rename from src/preferences/interview-smut-hdr.txt
+rename to src/loom/04-preferences/sexual-content/header.txt
+diff --git a/src/preferences/interview-smut-mid.txt b/src/loom/04-preferences/sexual-content/mutual-explicit.txt
+similarity index 100%
+rename from src/preferences/interview-smut-mid.txt
+rename to src/loom/04-preferences/sexual-content/mutual-explicit.txt
+diff --git a/src/preferences/interview-smut-high.txt b/src/loom/04-preferences/sexual-content/proactive-explicit.txt
+similarity index 100%
+rename from src/preferences/interview-smut-high.txt
+rename to src/loom/04-preferences/sexual-content/proactive-explicit.txt
+diff --git a/src/preferences/interview-stakes-mid.txt b/src/loom/04-preferences/stakes/balanced.txt
+similarity index 100%
+rename from src/preferences/interview-stakes-mid.txt
+rename to src/loom/04-preferences/stakes/balanced.txt
+diff --git a/src/preferences/interview-stakes-hdr.txt b/src/loom/04-preferences/stakes/header.txt
+similarity index 100%
+rename from src/preferences/interview-stakes-hdr.txt
+rename to src/loom/04-preferences/stakes/header.txt
+diff --git a/src/preferences/interview-stakes-high.txt b/src/loom/04-preferences/stakes/high.txt
+similarity index 100%
+rename from src/preferences/interview-stakes-high.txt
+rename to src/loom/04-preferences/stakes/high.txt
+diff --git a/src/preferences/interview-stakes-low.txt b/src/loom/04-preferences/stakes/low.txt
+similarity index 100%
+rename from src/preferences/interview-stakes-low.txt
+rename to src/loom/04-preferences/stakes/low.txt
+diff --git a/src/preferences/interview-tone-mid.txt b/src/loom/04-preferences/tone/balanced.txt
+similarity index 100%
+rename from src/preferences/interview-tone-mid.txt
+rename to src/loom/04-preferences/tone/balanced.txt
+diff --git a/src/preferences/interview-tone-dark.txt b/src/loom/04-preferences/tone/grimdark.txt
+similarity index 100%
+rename from src/preferences/interview-tone-dark.txt
+rename to src/loom/04-preferences/tone/grimdark.txt
+diff --git a/src/preferences/interview-tone-hdr.txt b/src/loom/04-preferences/tone/header.txt
+similarity index 100%
+rename from src/preferences/interview-tone-hdr.txt
+rename to src/loom/04-preferences/tone/header.txt
+diff --git a/src/preferences/interview-tone-warm.txt b/src/loom/04-preferences/tone/warm.txt
+similarity index 100%
+rename from src/preferences/interview-tone-warm.txt
+rename to src/loom/04-preferences/tone/warm.txt
+diff --git a/src/preferences/interview-tone-weighted.txt b/src/loom/04-preferences/tone/weighted.txt
+similarity index 100%
+rename from src/preferences/interview-tone-weighted.txt
+rename to src/loom/04-preferences/tone/weighted.txt
+diff --git a/src/preferences/interview-violence-high.txt b/src/loom/04-preferences/violence/graphic.txt
+similarity index 100%
+rename from src/preferences/interview-violence-high.txt
+rename to src/loom/04-preferences/violence/graphic.txt
+diff --git a/src/preferences/interview-violence-hdr.txt b/src/loom/04-preferences/violence/header.txt
+similarity index 100%
+rename from src/preferences/interview-violence-hdr.txt
+rename to src/loom/04-preferences/violence/header.txt
+diff --git a/src/preferences/interview-violence-low.txt b/src/loom/04-preferences/violence/minimal.txt
+similarity index 100%
+rename from src/preferences/interview-violence-low.txt
+rename to src/loom/04-preferences/violence/minimal.txt
+diff --git a/src/preferences/interview-violence-mid.txt b/src/loom/04-preferences/violence/standard.txt
+similarity index 100%
+rename from src/preferences/interview-violence-mid.txt
+rename to src/loom/04-preferences/violence/standard.txt
+diff --git a/src/preferences/interview-visual-dialogue.txt b/src/loom/04-preferences/visual-presentation/character-colors.txt
+similarity index 100%
+rename from src/preferences/interview-visual-dialogue.txt
+rename to src/loom/04-preferences/visual-presentation/character-colors.txt
+diff --git a/src/preferences/interview-visual-hdr.txt b/src/loom/04-preferences/visual-presentation/header.txt
+similarity index 100%
+rename from src/preferences/interview-visual-hdr.txt
+rename to src/loom/04-preferences/visual-presentation/header.txt
+diff --git a/src/preferences/interview-visual-immersive.txt b/src/loom/04-preferences/visual-presentation/immersive.txt
+similarity index 100%
+rename from src/preferences/interview-visual-immersive.txt
+rename to src/loom/04-preferences/visual-presentation/immersive.txt
+diff --git a/src/preferences/interview-visual-plain.txt b/src/loom/04-preferences/visual-presentation/plain-text.txt
+similarity index 100%
+rename from src/preferences/interview-visual-plain.txt
+rename to src/loom/04-preferences/visual-presentation/plain-text.txt
+diff --git a/src/preferences/interview-bias-hdr.txt b/src/loom/04-preferences/world-bias/header.txt
+similarity index 100%
+rename from src/preferences/interview-bias-hdr.txt
+rename to src/loom/04-preferences/world-bias/header.txt
+diff --git a/src/preferences/interview-bias-neg.txt b/src/loom/04-preferences/world-bias/negative.txt
+similarity index 100%
+rename from src/preferences/interview-bias-neg.txt
+rename to src/loom/04-preferences/world-bias/negative.txt
+diff --git a/src/preferences/interview-bias-mid.txt b/src/loom/04-preferences/world-bias/neutral.txt
+similarity index 100%
+rename from src/preferences/interview-bias-mid.txt
+rename to src/loom/04-preferences/world-bias/neutral.txt
+diff --git a/src/preferences/interview-bias-pos.txt b/src/loom/04-preferences/world-bias/positive.txt
+similarity index 100%
+rename from src/preferences/interview-bias-pos.txt
+rename to src/loom/04-preferences/world-bias/positive.txt
+diff --git a/src/preferences/interview-worldlogic-anime.txt b/src/loom/04-preferences/world-logic/anime.txt
+similarity index 100%
+rename from src/preferences/interview-worldlogic-anime.txt
+rename to src/loom/04-preferences/world-logic/anime.txt
+diff --git a/src/preferences/interview-worldlogic-genre.txt b/src/loom/04-preferences/world-logic/genre.txt
+similarity index 100%
+rename from src/preferences/interview-worldlogic-genre.txt
+rename to src/loom/04-preferences/world-logic/genre.txt
+diff --git a/src/preferences/interview-worldlogic-grounded.txt b/src/loom/04-preferences/world-logic/grounded.txt
+similarity index 100%
+rename from src/preferences/interview-worldlogic-grounded.txt
+rename to src/loom/04-preferences/world-logic/grounded.txt
+diff --git a/src/preferences/interview-worldlogic-hdr.txt b/src/loom/04-preferences/world-logic/header.txt
+similarity index 100%
+rename from src/preferences/interview-worldlogic-hdr.txt
+rename to src/loom/04-preferences/world-logic/header.txt
+diff --git a/src/preferences/interview-worldlogic-literary.txt b/src/loom/04-preferences/world-logic/literary.txt
+similarity index 100%
+rename from src/preferences/interview-worldlogic-literary.txt
+rename to src/loom/04-preferences/world-logic/literary.txt
+diff --git a/src/core/c475d4e3-17b0-4829-a7e9-ed953a266a1f.txt b/src/loom/04-preferences/world-logic/rp-logic.txt
+similarity index 100%
+rename from src/core/c475d4e3-17b0-4829-a7e9-ed953a266a1f.txt
+rename to src/loom/04-preferences/world-logic/rp-logic.txt
+diff --git a/src/preferences/interview-worldlogic-vgame.txt b/src/loom/04-preferences/world-logic/video-game.txt
+similarity index 100%
+rename from src/preferences/interview-worldlogic-vgame.txt
+rename to src/loom/04-preferences/world-logic/video-game.txt
+diff --git a/src/core/interview-world-high.txt b/src/loom/04-preferences/worldbuilding/deep-lore.txt
+similarity index 100%
+rename from src/core/interview-world-high.txt
+rename to src/loom/04-preferences/worldbuilding/deep-lore.txt
+diff --git a/src/core/interview-world-hdr.txt b/src/loom/04-preferences/worldbuilding/header.txt
+similarity index 100%
+rename from src/core/interview-world-hdr.txt
+rename to src/loom/04-preferences/worldbuilding/header.txt
+diff --git a/src/planning/interview-world-low.txt b/src/loom/04-preferences/worldbuilding/scene-focused.txt
+similarity index 100%
+rename from src/planning/interview-world-low.txt
+rename to src/loom/04-preferences/worldbuilding/scene-focused.txt
+diff --git a/src/core/interview-world-mid.txt b/src/loom/04-preferences/worldbuilding/textured.txt
+similarity index 100%
+rename from src/core/interview-world-mid.txt
+rename to src/loom/04-preferences/worldbuilding/textured.txt
+diff --git a/src/core/interview-cot-characters.txt b/src/loom/05-what-should-i-think-about/focus/characters.txt
+similarity index 100%
+rename from src/core/interview-cot-characters.txt
+rename to src/loom/05-what-should-i-think-about/focus/characters.txt
+diff --git a/src/core/interview-cot-me.txt b/src/loom/05-what-should-i-think-about/focus/player.txt
+similarity index 100%
+rename from src/core/interview-cot-me.txt
+rename to src/loom/05-what-should-i-think-about/focus/player.txt
+diff --git a/src/core/interview-cot-story.txt b/src/loom/05-what-should-i-think-about/focus/story.txt
+similarity index 100%
+rename from src/core/interview-cot-story.txt
+rename to src/loom/05-what-should-i-think-about/focus/story.txt
+diff --git a/src/planning/interview-cot.txt b/src/loom/05-what-should-i-think-about/focus/whole-scene.txt
+similarity index 100%
+rename from src/planning/interview-cot.txt
+rename to src/loom/05-what-should-i-think-about/focus/whole-scene.txt
+diff --git a/src/core/interview-cot-hdr.txt b/src/loom/05-what-should-i-think-about/what-should-i-think-about-category.txt
+similarity index 100%
+rename from src/core/interview-cot-hdr.txt
+rename to src/loom/05-what-should-i-think-about/what-should-i-think-about-category.txt
+diff --git a/src/core/atelier-databank.txt b/src/loom/06-system/context/databank/character-scenario-databank.txt
+similarity index 100%
+rename from src/core/atelier-databank.txt
+rename to src/loom/06-system/context/databank/character-scenario-databank.txt
+diff --git a/src/core/chardescription.txt b/src/loom/06-system/context/markers/auxiliary-prompt.txt
+similarity index 100%
+rename from src/core/chardescription.txt
+rename to src/loom/06-system/context/markers/auxiliary-prompt.txt
+diff --git a/src/core/charpersonality.txt b/src/loom/06-system/context/markers/character-description.txt
+similarity index 100%
+rename from src/core/charpersonality.txt
+rename to src/loom/06-system/context/markers/character-description.txt
+diff --git a/src/core/chathistory.txt b/src/loom/06-system/context/markers/character-personality.txt
+similarity index 100%
+rename from src/core/chathistory.txt
+rename to src/loom/06-system/context/markers/character-personality.txt
+diff --git a/src/core/enhancedefinitions.txt b/src/loom/06-system/context/markers/chat-history.txt
+similarity index 100%
+rename from src/core/enhancedefinitions.txt
+rename to src/loom/06-system/context/markers/chat-history.txt
+diff --git a/src/core/jailbreak.txt b/src/loom/06-system/context/markers/dialogue-examples.txt
+similarity index 100%
+rename from src/core/jailbreak.txt
+rename to src/loom/06-system/context/markers/dialogue-examples.txt
+diff --git a/src/core/main.txt b/src/loom/06-system/context/markers/enhance-definitions.txt
+similarity index 100%
+rename from src/core/main.txt
+rename to src/loom/06-system/context/markers/enhance-definitions.txt
+diff --git a/src/core/nsfw.txt b/src/loom/06-system/context/markers/main-prompt.txt
+similarity index 100%
+rename from src/core/nsfw.txt
+rename to src/loom/06-system/context/markers/main-prompt.txt
+diff --git a/src/core/personadescription.txt b/src/loom/06-system/context/markers/persona-description.txt
+similarity index 100%
+rename from src/core/personadescription.txt
+rename to src/loom/06-system/context/markers/persona-description.txt
+diff --git a/src/core/scenario.txt b/src/loom/06-system/context/markers/post-history-instructions.txt
+similarity index 100%
+rename from src/core/scenario.txt
+rename to src/loom/06-system/context/markers/post-history-instructions.txt
+diff --git a/src/core/worldinfoafter.txt b/src/loom/06-system/context/markers/scenario.txt
+similarity index 100%
+rename from src/core/worldinfoafter.txt
+rename to src/loom/06-system/context/markers/scenario.txt
+diff --git a/src/core/worldinfobefore.txt b/src/loom/06-system/context/markers/world-info-after.txt
+similarity index 100%
+rename from src/core/worldinfobefore.txt
+rename to src/loom/06-system/context/markers/world-info-after.txt
+diff --git a/src/preferences/dialogueexamples.txt b/src/loom/06-system/context/markers/world-info-before.txt
+similarity index 100%
+rename from src/preferences/dialogueexamples.txt
+rename to src/loom/06-system/context/markers/world-info-before.txt
+diff --git a/src/core/interview-corepack.txt b/src/loom/06-system/core/foundations/core-pack.txt
+similarity index 100%
+rename from src/core/interview-corepack.txt
+rename to src/loom/06-system/core/foundations/core-pack.txt
+diff --git a/src/core/interview-antislop.txt b/src/loom/06-system/core/foundations/prose-contract.txt
+similarity index 100%
+rename from src/core/interview-antislop.txt
+rename to src/loom/06-system/core/foundations/prose-contract.txt
+diff --git a/src/core/atelier-premise.txt b/src/loom/06-system/core/foundations/roleplay-premise.txt
+similarity index 100%
+rename from src/core/atelier-premise.txt
+rename to src/loom/06-system/core/foundations/roleplay-premise.txt
+diff --git a/src/core/atelier-style-library.txt b/src/loom/06-system/core/foundations/writing-style-library.txt
+similarity index 100%
+rename from src/core/atelier-style-library.txt
+rename to src/loom/06-system/core/foundations/writing-style-library.txt
+diff --git a/src/preferences/atelier-assistant-prefill.txt b/src/loom/06-system/planning/assistant-planning-rules.txt
+similarity index 100%
+rename from src/preferences/atelier-assistant-prefill.txt
+rename to src/loom/06-system/planning/assistant-planning-rules.txt
+diff --git a/src/planning/atelier-scratchpad.txt b/src/loom/06-system/planning/scene-scratchpad.txt
+similarity index 100%
+rename from src/planning/atelier-scratchpad.txt
+rename to src/loom/06-system/planning/scene-scratchpad.txt
+diff --git a/src/planning/atelier-cot-deferred-compiler.txt b/src/loom/06-system/planning/selected-focus-compiler.txt
+similarity index 100%
+rename from src/planning/atelier-cot-deferred-compiler.txt
+rename to src/loom/06-system/planning/selected-focus-compiler.txt
+diff --git a/src/core/atelier-commands-readme.txt b/src/loom/06-system/runtime/commands/commands-guide.txt
+similarity index 100%
+rename from src/core/atelier-commands-readme.txt
+rename to src/loom/06-system/runtime/commands/commands-guide.txt
+diff --git a/src/core/atelier-commands-resolver.txt b/src/loom/06-system/runtime/commands/current-task-resolver.txt
+similarity index 100%
+rename from src/core/atelier-commands-resolver.txt
+rename to src/loom/06-system/runtime/commands/current-task-resolver.txt
+diff --git a/src/runtime/atelier-runtime-policy-compiler.txt b/src/loom/06-system/runtime/resolvers/authored-policies.txt
+similarity index 100%
+rename from src/runtime/atelier-runtime-policy-compiler.txt
+rename to src/loom/06-system/runtime/resolvers/authored-policies.txt
+diff --git a/src/runtime/atelier-runtime-authoring-protocol.txt b/src/loom/06-system/runtime/resolvers/authoring-protocol.txt
+similarity index 100%
+rename from src/runtime/atelier-runtime-authoring-protocol.txt
+rename to src/loom/06-system/runtime/resolvers/authoring-protocol.txt
+diff --git a/src/runtime/atelier-runtime-state-resolver.txt b/src/loom/06-system/runtime/resolvers/history-state.txt
+similarity index 100%
+rename from src/runtime/atelier-runtime-state-resolver.txt
+rename to src/loom/06-system/runtime/resolvers/history-state.txt
+diff --git a/src/runtime/atelier-runtime-selectors.txt b/src/loom/06-system/runtime/resolvers/preference-selectors.txt
+similarity index 100%
+rename from src/runtime/atelier-runtime-selectors.txt
+rename to src/loom/06-system/runtime/resolvers/preference-selectors.txt
+diff --git a/src/core/atelier-rule-resolver.txt b/src/loom/06-system/runtime/resolvers/selected-rules.txt
+similarity index 100%
+rename from src/core/atelier-rule-resolver.txt
+rename to src/loom/06-system/runtime/resolvers/selected-rules.txt
+diff --git a/src/preferences/interview-settings.txt b/src/loom/06-system/runtime/resolvers/settings-reminder.txt
+similarity index 100%
+rename from src/preferences/interview-settings.txt
+rename to src/loom/06-system/runtime/resolvers/settings-reminder.txt
+diff --git a/src/core/atelier-system-context-subheading.txt b/src/loom/06-system/sections/system-context.txt
+similarity index 100%
+rename from src/core/atelier-system-context-subheading.txt
+rename to src/loom/06-system/sections/system-context.txt
+diff --git a/src/core/atelier-system-core-subheading.txt b/src/loom/06-system/sections/system-core.txt
+similarity index 100%
+rename from src/core/atelier-system-core-subheading.txt
+rename to src/loom/06-system/sections/system-core.txt
+diff --git a/src/runtime/atelier-system-engine-subheading.txt b/src/loom/06-system/sections/system-engine.txt
+similarity index 100%
+rename from src/runtime/atelier-system-engine-subheading.txt
+rename to src/loom/06-system/sections/system-engine.txt
+diff --git a/src/core/atelier-system-handoff-subheading.txt b/src/loom/06-system/sections/system-handoff.txt
+similarity index 100%
+rename from src/core/atelier-system-handoff-subheading.txt
+rename to src/loom/06-system/sections/system-handoff.txt
+diff --git a/src/simulation/agendas/.gitkeep b/src/loom/06-system/simulation/agendas/.gitkeep
+similarity index 100%
+rename from src/simulation/agendas/.gitkeep
+rename to src/loom/06-system/simulation/agendas/.gitkeep
+diff --git a/src/simulation/gm-notebook/.gitkeep b/src/loom/06-system/simulation/gm-notebook/.gitkeep
+similarity index 100%
+rename from src/simulation/gm-notebook/.gitkeep
+rename to src/loom/06-system/simulation/gm-notebook/.gitkeep
+diff --git a/src/simulation/npc-thoughts/.gitkeep b/src/loom/06-system/simulation/npc-thoughts/.gitkeep
+similarity index 100%
+rename from src/simulation/npc-thoughts/.gitkeep
+rename to src/loom/06-system/simulation/npc-thoughts/.gitkeep
+diff --git a/src/simulation/secrets/.gitkeep b/src/loom/06-system/simulation/secrets/.gitkeep
+similarity index 100%
+rename from src/simulation/secrets/.gitkeep
+rename to src/loom/06-system/simulation/secrets/.gitkeep
+diff --git a/src/formatting/interview-system-header.txt b/src/loom/06-system/system-category.txt
+similarity index 100%
+rename from src/formatting/interview-system-header.txt
+rename to src/loom/06-system/system-category.txt
+diff --git a/src/preferences/atelier-hidden-success-dice-toggle.txt b/src/loom/06-system/systems/dice/hidden-dice-selector.txt
+similarity index 100%
+rename from src/preferences/atelier-hidden-success-dice-toggle.txt
+rename to src/loom/06-system/systems/dice/hidden-dice-selector.txt
+diff --git a/src/core/atelier-hidden-success-dice-resolver.txt b/src/loom/06-system/systems/dice/roll-input-resolver.txt
+similarity index 100%
+rename from src/core/atelier-hidden-success-dice-resolver.txt
+rename to src/loom/06-system/systems/dice/roll-input-resolver.txt
+diff --git a/src/core/atelier-hidden-success-dice-readme.txt b/src/loom/06-system/systems/dice/success-dice-guide.txt
+similarity index 100%
+rename from src/core/atelier-hidden-success-dice-readme.txt
+rename to src/loom/06-system/systems/dice/success-dice-guide.txt
+diff --git a/src/preferences/atelier-visible-success-dice-toggle.txt b/src/loom/06-system/systems/dice/visible-dice-selector.txt
+similarity index 100%
+rename from src/preferences/atelier-visible-success-dice-toggle.txt
+rename to src/loom/06-system/systems/dice/visible-dice-selector.txt
+diff --git a/src/core/atelier-reply-variation-compiler.txt b/src/loom/06-system/systems/reply-variation/prose-inventory-compiler.txt
+similarity index 100%
+rename from src/core/atelier-reply-variation-compiler.txt
+rename to src/loom/06-system/systems/reply-variation/prose-inventory-compiler.txt

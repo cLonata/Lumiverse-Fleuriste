@@ -1,0 +1,260 @@
+# Fresh canvas initialization record
+
+- Verified root: Z:/Workspace/Lumiverse-Fleuriste. All work remained inside this repository; no sibling inspection or edits.
+- Baseline: [recovery directory](../baselines/fresh-canvas/README.md), HEAD 07f995ef64a3cab5253f1affc08f3b465c8f9b35. Exact working tree, original index, patches and complete history bundle preserved before removal.
+- Manifest/package version: 0.1.0 before and after. No commit, push, rebase or ref changes.
+- Definitions: 142 ? 8 context markers (134 removed); regex: 47 ? 0. Eight retained markers moved into src/loom/context/; four simulation placeholders removed. No categories, narrative/runtime bodies, macro variables or regex remain active.
+- Context markers retain host insertion responsibilities; see [block map](block-map.md). All eight enabled in explicit context-before-history order. No non-empty instruction is locally required.
+- Expanded authored instruction cost: zero tokens. Host context, framing and historical expanded cost are unmeasured; no live tokenizer/host claim.
+- Identity/name/description, cover URL and bytes, package version, provenance, original base files, research and historical fixtures unchanged. Build/extraction/conversion utilities and Node test infrastructure retained without dependencies.
+- Architecture, roadmap, block map, README and AGENTS synchronized; M-00 completion preserved, future milestones not completed or implemented.
+- Verification: build, current validation, historical baseline validator and five original tests, four current tests, recovery bundle verification, documentation links/source inventory and git diff --check.
+- Live Lumiverse import/generation, marker insertion, empty-setting fallback and empty-regex import compatibility remain unresolved. No scope expansion to resolve them.
+- Final Git state remains intentionally dirty: prior staged renames retained in the unchanged index; requested removals and modifications are unstaged; new markers, baseline and documentation are untracked. No staging or commits performed.
+
+## Original compiled SHA-256
+
+- dist/Fleuriste.loom.json: 8c588a6d845df59e9758e647be7ef5ee1836a7470630a38962a240b14a2117e3
+- dist/Fleuriste.regex.json: 63abc8207e4d2e9ca5c8b3edd266b283bc4e602dcf569e73943d1d8080841924
+
+## Files created (relative to captured working tree)
+
+- baselines/fresh-canvas/README.md
+- baselines/fresh-canvas/history.bundle
+- baselines/fresh-canvas/index
+- baselines/fresh-canvas/record.json
+- baselines/fresh-canvas/staged.patch
+- baselines/fresh-canvas/status.txt
+- baselines/fresh-canvas/unstaged.patch
+- baselines/fresh-canvas/worktree.json.gz
+- docs/fresh-canvas-initialization.md
+- scripts/validate-historical.mjs
+- src/loom/context/character-description.txt
+- src/loom/context/character-personality.txt
+- src/loom/context/chat-history.txt
+- src/loom/context/dialogue-examples.txt
+- src/loom/context/persona-description.txt
+- src/loom/context/scenario.txt
+- src/loom/context/world-info-after.txt
+- src/loom/context/world-info-before.txt
+
+## Files modified (relative to captured working tree)
+
+- AGENTS.md
+- README.md
+- dist/Fleuriste.loom.json
+- dist/Fleuriste.regex.json
+- docs/architecture.md
+- docs/block-map.md
+- docs/roadmap.md
+- manifest.json
+- scripts/build.mjs
+- scripts/extract.mjs
+- scripts/lib.mjs
+- scripts/validate.mjs
+- tests/build.test.mjs
+
+## Files removed (relative to captured working tree)
+
+- src/loom/01-core/characters/character-anchor.txt
+- src/loom/01-core/core-category.txt
+- src/loom/01-core/foundations/unrestricted-content.txt
+- src/loom/01-core/initialization/initialize-prompt-variables.txt
+- src/loom/01-core/rules/rule-library.txt
+- src/loom/01-core/world/dynamic-progression.txt
+- src/loom/01-core/world/living-world.txt
+- src/loom/02-atelier-runtime/atelier-runtime-category.txt
+- src/loom/02-atelier-runtime/modes/auto.txt
+- src/loom/02-atelier-runtime/modes/manual.txt
+- src/loom/02-atelier-runtime/modes/reset.txt
+- src/loom/02-atelier-runtime/modes/setup.txt
+- src/loom/02-atelier-runtime/runtime-guide.txt
+- src/loom/03-runtime-category-locks/locks/agency.txt
+- src/loom/03-runtime-category-locks/locks/bias.txt
+- src/loom/03-runtime-category-locks/locks/development.txt
+- src/loom/03-runtime-category-locks/locks/dialogue.txt
+- src/loom/03-runtime-category-locks/locks/humor.txt
+- src/loom/03-runtime-category-locks/locks/length.txt
+- src/loom/03-runtime-category-locks/locks/pov.txt
+- src/loom/03-runtime-category-locks/locks/romance.txt
+- src/loom/03-runtime-category-locks/locks/sensory.txt
+- src/loom/03-runtime-category-locks/locks/smut.txt
+- src/loom/03-runtime-category-locks/locks/stakes.txt
+- src/loom/03-runtime-category-locks/locks/tone.txt
+- src/loom/03-runtime-category-locks/locks/violence.txt
+- src/loom/03-runtime-category-locks/locks/visual.txt
+- src/loom/03-runtime-category-locks/locks/world-logic.txt
+- src/loom/03-runtime-category-locks/locks/worldbuilding.txt
+- src/loom/03-runtime-category-locks/runtime-category-locks-category.txt
+- src/loom/04-preferences/agency/collaborative.txt
+- src/loom/04-preferences/agency/header.txt
+- src/loom/04-preferences/agency/narrator-led.txt
+- src/loom/04-preferences/agency/player-led.txt
+- src/loom/04-preferences/character-development/active-growth.txt
+- src/loom/04-preferences/character-development/header.txt
+- src/loom/04-preferences/character-development/natural-growth.txt
+- src/loom/04-preferences/character-development/static.txt
+- src/loom/04-preferences/dialogue/balanced.txt
+- src/loom/04-preferences/dialogue/dialogue-heavy.txt
+- src/loom/04-preferences/dialogue/header.txt
+- src/loom/04-preferences/dialogue/narration-heavy.txt
+- src/loom/04-preferences/humor/active.txt
+- src/loom/04-preferences/humor/header.txt
+- src/loom/04-preferences/humor/none.txt
+- src/loom/04-preferences/humor/occasional.txt
+- src/loom/04-preferences/point-of-view/first-person-character.txt
+- src/loom/04-preferences/point-of-view/header.txt
+- src/loom/04-preferences/point-of-view/second-person.txt
+- src/loom/04-preferences/point-of-view/third-person-narrator.txt
+- src/loom/04-preferences/preferences-category.txt
+- src/loom/04-preferences/response-length/header.txt
+- src/loom/04-preferences/response-length/long.txt
+- src/loom/04-preferences/response-length/medium.txt
+- src/loom/04-preferences/response-length/short.txt
+- src/loom/04-preferences/romance/disabled.txt
+- src/loom/04-preferences/romance/header.txt
+- src/loom/04-preferences/romance/open.txt
+- src/loom/04-preferences/romance/slow-burn.txt
+- src/loom/04-preferences/sensory-detail/header.txt
+- src/loom/04-preferences/sensory-detail/immersive.txt
+- src/loom/04-preferences/sensory-detail/minimal.txt
+- src/loom/04-preferences/sensory-detail/standard.txt
+- src/loom/04-preferences/sexual-content/disabled.txt
+- src/loom/04-preferences/sexual-content/header.txt
+- src/loom/04-preferences/sexual-content/mutual-explicit.txt
+- src/loom/04-preferences/sexual-content/proactive-explicit.txt
+- src/loom/04-preferences/stakes/balanced.txt
+- src/loom/04-preferences/stakes/header.txt
+- src/loom/04-preferences/stakes/high.txt
+- src/loom/04-preferences/stakes/low.txt
+- src/loom/04-preferences/tone/balanced.txt
+- src/loom/04-preferences/tone/grimdark.txt
+- src/loom/04-preferences/tone/header.txt
+- src/loom/04-preferences/tone/warm.txt
+- src/loom/04-preferences/tone/weighted.txt
+- src/loom/04-preferences/violence/graphic.txt
+- src/loom/04-preferences/violence/header.txt
+- src/loom/04-preferences/violence/minimal.txt
+- src/loom/04-preferences/violence/standard.txt
+- src/loom/04-preferences/visual-presentation/character-colors.txt
+- src/loom/04-preferences/visual-presentation/header.txt
+- src/loom/04-preferences/visual-presentation/immersive.txt
+- src/loom/04-preferences/visual-presentation/plain-text.txt
+- src/loom/04-preferences/world-bias/header.txt
+- src/loom/04-preferences/world-bias/negative.txt
+- src/loom/04-preferences/world-bias/neutral.txt
+- src/loom/04-preferences/world-bias/positive.txt
+- src/loom/04-preferences/world-logic/anime.txt
+- src/loom/04-preferences/world-logic/genre.txt
+- src/loom/04-preferences/world-logic/grounded.txt
+- src/loom/04-preferences/world-logic/header.txt
+- src/loom/04-preferences/world-logic/literary.txt
+- src/loom/04-preferences/world-logic/rp-logic.txt
+- src/loom/04-preferences/world-logic/video-game.txt
+- src/loom/04-preferences/worldbuilding/deep-lore.txt
+- src/loom/04-preferences/worldbuilding/header.txt
+- src/loom/04-preferences/worldbuilding/scene-focused.txt
+- src/loom/04-preferences/worldbuilding/textured.txt
+- src/loom/05-what-should-i-think-about/focus/characters.txt
+- src/loom/05-what-should-i-think-about/focus/player.txt
+- src/loom/05-what-should-i-think-about/focus/story.txt
+- src/loom/05-what-should-i-think-about/focus/whole-scene.txt
+- src/loom/05-what-should-i-think-about/what-should-i-think-about-category.txt
+- src/loom/06-system/context/databank/character-scenario-databank.txt
+- src/loom/06-system/context/markers/auxiliary-prompt.txt
+- src/loom/06-system/context/markers/character-description.txt
+- src/loom/06-system/context/markers/character-personality.txt
+- src/loom/06-system/context/markers/chat-history.txt
+- src/loom/06-system/context/markers/dialogue-examples.txt
+- src/loom/06-system/context/markers/enhance-definitions.txt
+- src/loom/06-system/context/markers/main-prompt.txt
+- src/loom/06-system/context/markers/persona-description.txt
+- src/loom/06-system/context/markers/post-history-instructions.txt
+- src/loom/06-system/context/markers/scenario.txt
+- src/loom/06-system/context/markers/world-info-after.txt
+- src/loom/06-system/context/markers/world-info-before.txt
+- src/loom/06-system/core/foundations/core-pack.txt
+- src/loom/06-system/core/foundations/prose-contract.txt
+- src/loom/06-system/core/foundations/roleplay-premise.txt
+- src/loom/06-system/core/foundations/writing-style-library.txt
+- src/loom/06-system/planning/assistant-planning-rules.txt
+- src/loom/06-system/planning/scene-scratchpad.txt
+- src/loom/06-system/planning/selected-focus-compiler.txt
+- src/loom/06-system/runtime/commands/commands-guide.txt
+- src/loom/06-system/runtime/commands/current-task-resolver.txt
+- src/loom/06-system/runtime/resolvers/authored-policies.txt
+- src/loom/06-system/runtime/resolvers/authoring-protocol.txt
+- src/loom/06-system/runtime/resolvers/history-state.txt
+- src/loom/06-system/runtime/resolvers/preference-selectors.txt
+- src/loom/06-system/runtime/resolvers/selected-rules.txt
+- src/loom/06-system/runtime/resolvers/settings-reminder.txt
+- src/loom/06-system/sections/system-context.txt
+- src/loom/06-system/sections/system-core.txt
+- src/loom/06-system/sections/system-engine.txt
+- src/loom/06-system/sections/system-handoff.txt
+- src/loom/06-system/simulation/agendas/.gitkeep
+- src/loom/06-system/simulation/gm-notebook/.gitkeep
+- src/loom/06-system/simulation/npc-thoughts/.gitkeep
+- src/loom/06-system/simulation/secrets/.gitkeep
+- src/loom/06-system/system-category.txt
+- src/loom/06-system/systems/dice/hidden-dice-selector.txt
+- src/loom/06-system/systems/dice/roll-input-resolver.txt
+- src/loom/06-system/systems/dice/success-dice-guide.txt
+- src/loom/06-system/systems/dice/visible-dice-selector.txt
+- src/loom/06-system/systems/reply-variation/prose-inventory-compiler.txt
+- src/regex/01-atelier-runtime-01-begin-selected-history-replay.json
+- src/regex/02-atelier-runtime-02-detect-user-requests.json
+- src/regex/03-atelier-commands-01-literal-opening-braces.json
+- src/regex/04-atelier-commands-02-literal-closing-braces.json
+- src/regex/05-atelier-commands-03-dispatch-in-chat-commands.json
+- src/regex/06-atelier-runtime-03-validate-and-open-full-transaction.json
+- src/regex/07-atelier-runtime-04-capture-category-selectors.json
+- src/regex/08-atelier-runtime-05-capture-authored-policies-and-operation.json
+- src/regex/09-atelier-runtime-06-commit-full-transaction.json
+- src/regex/10-atelier-runtime-07-strip-config-from-prompt-history.json
+- src/regex/11-atelier-runtime-08-hide-config-and-incomplete-streaming-prefix.json
+- src/regex/12-strip-html-from-older-context.json
+- src/regex/13-thinking-cleanup.json
+- src/regex/14-strip-leaked-think-tags.json
+- src/regex/15-emoji-fx-fire-flame.json
+- src/regex/16-emoji-fx-sparkle-magic.json
+- src/regex/17-emoji-fx-swords-combat.json
+- src/regex/18-emoji-fx-skull-death.json
+- src/regex/19-emoji-fx-heart-love.json
+- src/regex/20-emoji-fx-lightning-power.json
+- src/regex/21-emoji-fx-ice-cold.json
+- src/regex/22-emoji-fx-blood-gore.json
+- src/regex/23-emoji-fx-anger-rage.json
+- src/regex/24-emoji-fx-warning-alert.json
+- src/regex/25-emoji-fx-music-sound.json
+- src/regex/26-emoji-fx-sweat-nervous.json
+- src/regex/27-emoji-fx-explosion-boom.json
+- src/regex/28-emoji-fx-crown-royalty.json
+- src/regex/29-emoji-fx-ghost-spooky.json
+- src/regex/30-emoji-fx-crying-tears.json
+- src/regex/31-emoji-fx-thinking-brain.json
+- src/regex/32-emoji-fx-eye-looking.json
+- src/regex/33-emoji-fx-dice-random.json
+- src/regex/34-emoji-fx-lock-key.json
+- src/regex/35-emoji-fx-poison-toxic.json
+- src/regex/36-emoji-fx-moon-night.json
+- src/regex/37-emoji-fx-sun-bright.json
+- src/regex/38-emoji-fx-shield-defense.json
+- src/regex/39-emoji-fx-scroll-magic-item.json
+- src/regex/40-emoji-fx-smoke-mist.json
+- src/regex/41-emoji-fx-gem-crystal.json
+- src/regex/42-emoji-fx-chains-bondage.json
+- src/regex/43-emoji-fx-trophy-victory.json
+- src/regex/44-emoji-fx-flower-nature.json
+- src/regex/45-atelier-dice-01-structured-roll-cards-display-only.json
+- src/regex/46-atelier-dice-02-empty-scan-cleanup-display-only.json
+- src/regex/47-atelier-dice-03-shared-stylesheet-display-only.json
+
+## Final status counts
+
+- " M": 7
+- "RD": 146
+- " D": 47
+- "??": 25
+
+Status codes are Git porcelain: RD = prior staged rename with requested working-tree deletion; D = unstaged deletion; M = unstaged modification; ?? = untracked. These counts include the preserved staged work.

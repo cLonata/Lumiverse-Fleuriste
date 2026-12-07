@@ -1,5 +1,0 @@
-{{// @category Preferences }}
-{{// @color #E67E22 }}
-{{// @icon 📈 }}
-{{// @section-header true }}
-{{trim}}

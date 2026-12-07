@@ -16,14 +16,8 @@ export const stableUuid = value => {
   const h = sha(value);
   return `${h.slice(0,8)}-${h.slice(8,12)}-5${h.slice(13,16)}-a${h.slice(17,20)}-${h.slice(20,32)}`;
 };
-export const slug = value => value.normalize('NFKD').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 65) || 'untitled';
-export const sourceFile = () => {
-  const files = fs.readdirSync(path.join(root, 'base')).filter(f => /atelier/i.test(f) && /3[._ ]3/i.test(f) && /\.json$/i.test(f));
-  if (files.length !== 1) throw new Error(`Expected one Atelier 3.3 JSON; found ${files.length}`);
-  return `base/${files[0]}`;
-};
 export const mappedSettings = new Set([
-  'temperature','frequency_penalty','presence_penalty','top_p','top_k','min_p','repetition_penalty',
+  'empty_send_nudge_prompt','temperature','frequency_penalty','presence_penalty','top_p','top_k','min_p','repetition_penalty',
   'openai_max_context','openai_max_tokens','names_behavior','send_if_empty','impersonation_prompt',
   'new_chat_prompt','new_group_chat_prompt','continue_nudge_prompt','group_nudge_prompt','stream_openai',
   'assistant_prefill','assistant_impersonation','use_sysprompt','squash_system_messages','media_inlining',
@@ -43,9 +37,11 @@ export const orderedEntries = manifest => {
   return entries;
 };
 
-const markers = { chatHistory:'chat_history', worldInfoBefore:'world_info_before', worldInfoAfter:'world_info_after', charDescription:'char_description', charPersonality:'char_personality', personaDescription:'persona_description', scenario:'scenario', dialogueExamples:'dialogue_examples', main:'main_prompt', enhanceDefinitions:'enhance_definitions', jailbreak:'jailbreak', nsfw:'nsfw_prompt' };
+// Source folders are manifest metadata, not a fixed category architecture.
+export const sourceCategories = manifest => new Map(manifest.blocks.map(block => [block.id, block.sourceCategory]));
+
 export function toBlock(entry, content, enabled, group) {
-  const marker = markers[entry.id] || ((entry.name.startsWith('━') || (content.includes('@section-header true') && /^===.+===$/.test(entry.name))) ? 'category' : null);
+  const marker = entry.loomMarker;
   const position = entry.injectionPosition === 1 ? 'in_history' : 'pre_history';
   return {
     id: entry.id, name: entry.name, content, role: entry.role || 'system', enabled,
