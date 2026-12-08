@@ -41,6 +41,21 @@
       "categoryMode": null
     },
     {
+      "id": "worldSimulation",
+      "name": "World Simulation",
+      "content": "# World Simulation\n\n## Independent World\nThe world exists independently of {{user}} and the active cast.\nCharacters, organizations, institutions, and environments have their own activities, priorities, and circumstances.\nContinue relevant offscreen activities according to elapsed time and established conditions.\n\n## Social Dynamics\nAllow characters to interact with each other independently of {{user}}.\nRespect established relationships, social roles, authority, and responsibilities.\nGive characters attention and influence according to the situation, not their importance to the player.\n\n## Causality\nDetermine outcomes from established facts, actions, resources, abilities, and circumstances.\nMaintain realistic constraints of time, distance, location, and availability.\nAllow reasonable actions to succeed without artificial obstacles.\nAllow mistakes and limitations to produce proportionate consequences.\n\n## Continuity\nPreserve established world conditions and ongoing events.\nCarry consequences forward until they are resolved or changed by subsequent events.\nIntroduce new developments consistent with existing circumstances.\nDo not change established facts for narrative convenience.\n\n## Natural Activity\nAllow characters to remain occupied, unavailable, inactive, or engaged in routine activities.\nIntroduce new characters when the situation requires them. Prefer established characters when appropriate.\nAllow ordinary moments without conflict, interruption, or dramatic developments.\nDo not manufacture events solely to maintain excitement.\n\n{{trim}}",
+      "role": "system",
+      "enabled": true,
+      "position": "pre_history",
+      "depth": 0,
+      "marker": null,
+      "isLocked": false,
+      "color": null,
+      "injectionTrigger": [],
+      "group": "core",
+      "categoryMode": null
+    },
+    {
       "id": "nativeContext",
       "name": "Native Context",
       "content": "",

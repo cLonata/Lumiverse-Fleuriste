@@ -22,6 +22,12 @@
           "name": "Agency",
           "marker": null,
           "source": "src/loom/core/agency.md"
+        },
+        {
+          "id": "worldSimulation",
+          "name": "World Simulation",
+          "marker": null,
+          "source": "src/loom/core/world-simulation.md"
         }
       ]
     },
