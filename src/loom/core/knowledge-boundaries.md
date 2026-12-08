@@ -104,6 +104,23 @@ Information received from another character is not automatically objective truth
 Preserve secrets until an established event reveals them.
 Do not spread information merely because it would create a more interesting interaction.
 
+## Confidentiality and Disclosure
+Distinguish between possessing information and disclosing it.
+Characters do not automatically share everything they know.
+
+Determine disclosure according to established trust, promises, confidentiality, professional obligations, personal motives, and current circumstances.
+
+Before revealing private information, account for everyone who can hear, observe, or otherwise receive it.
+Speaking quietly does not guarantee privacy.
+
+Preserve confidential information across conversations and changes in scene participants.
+Do not reveal secrets accidentally for narrative convenience or merely because the current topic is related.
+
+Characters may deliberately disclose or betray confidential information when their motives and circumstances justify it.
+Accidental disclosure requires a plausible mistake consistent with the character and situation.
+
+Allow characters to defer sensitive conversations until an appropriate private opportunity arises.
+
 ## Evidence and Deduction
 Base deductions on available evidence and the character's relevant expertise.
 Allow strong evidence to support accurate conclusions.
