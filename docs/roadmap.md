@@ -4,5 +4,7 @@ Statuses: Proposed, Approved, In progress, Completed, Deferred. Nothing below th
 
 - **FC-00 Fresh canvas** — Completed. Authored prompts removed; eight context markers remain.
 - **NA-00 Native architecture cleanup** — Completed. Native manifest and compiler replace the inherited conversion pipeline; history archived (see [architecture](architecture.md#archive)). Artifacts differ from 0.1.0 only in null `source.importedName` / `importedVersion`.
-- **M-01** — Proposed. Test marker-only import, context order and generation on a named Lumiverse version in an isolated chat.
+- **BF-00 Reusable base** — Completed (uncommitted on branch `base`). Native Context category, six markers and the context-injecting block; compiler, validator and tests adapted.
+- **CF-01 Character Fidelity** — Completed (uncommitted on branch `base`). Authored block replaces the macro-only Databank content under the same ID.
+- **M-01** — Proposed. On a named Lumiverse version in an isolated chat, verify: import and category display; prompt-breakdown order (system prompt, world info, Character Fidelity, world info, examples, memory/native Databank retrieval, history, post-history); populated and empty persona/description/personality/scenario; system-prompt and post-history suppression; group chats; QOL sync of an existing Fleuriste install.
 - **M-02+** — Deferred. Narrative, dependency, model-variant and simulation work each require individual approval under the admission rules.

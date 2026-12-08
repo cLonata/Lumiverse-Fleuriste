@@ -1,11 +1,12 @@
 # Fleuriste
 
-A Lumiverse-native Loom preset, version 0.1.0. It is a context-only canvas: eight host-context markers, no authored instructions and no regex scripts.
+A Lumiverse-native Loom preset, version 0.1.0. It is a context-only canvas: one **Native Context** category of seven blocks (six host-context markers and one authored **Character Fidelity** block), no other authored instructions and no regex scripts. Branch `base` holds this model-agnostic foundation; derive new presets from it (see [architecture](docs/architecture.md#reusable-foundation)).
 
 ## Layout
 
-- `manifest.json`: identity, version, cover, ordered markers and native settings. The marker order is the canonical block order.
-- `scripts/build.mjs`: compiles the manifest into the native artifacts. `scripts/validate.mjs`: schema and freshness checks.
+- `manifest.json`: identity, repository, version, cover, artifact paths, categories (each with a `directory`) with their ordered blocks, and native settings. Its order is the canonical block order.
+- `src/loom/<category>/<block>.md`: authored prompt text, one file per block, referenced by a block's `source`. `src/regex/` is reserved for approved regex scripts.
+- `scripts/build.mjs`: compiles the manifest and its sources into the native artifacts. `scripts/validate.mjs`: schema and freshness checks.
 - `base/`: permanent, immutable research library (three original presets and the comparative study); never a build input. See [AGENTS.md](AGENTS.md).
 - `assets/`: cover image. `dist/`: tracked artifacts. `tests/`: Node tests.
 

@@ -4,15 +4,57 @@
   "version": "0.1.0",
   "description": "A modular roleplay framework built for vivid, concise prose, independent characters, lasting consequences, and secrets that bloom in their own time.",
   "cover": "assets/fleuriste-cover.webp",
-  "markers": [
-    { "id": "worldInfoBefore", "name": "World Info Before", "marker": "world_info_before" },
-    { "id": "personaDescription", "name": "Persona Description", "marker": "persona_description" },
-    { "id": "charDescription", "name": "Character Description", "marker": "char_description" },
-    { "id": "charPersonality", "name": "Character Personality", "marker": "char_personality" },
-    { "id": "scenario", "name": "Scenario", "marker": "scenario" },
-    { "id": "worldInfoAfter", "name": "World Info After", "marker": "world_info_after" },
-    { "id": "dialogueExamples", "name": "Dialogue Examples", "marker": "dialogue_examples" },
-    { "id": "chatHistory", "name": "Chat History", "marker": "chat_history" }
+  "repository": "cLonata/Lumiverse-Fleuriste",
+  "sourceType": "fleuriste",
+  "artifacts": {
+    "loom": "dist/Fleuriste.loom.json",
+    "regex": "dist/Fleuriste.regex.json"
+  },
+  "categories": [
+    {
+      "id": "nativeContext",
+      "name": "Native Context",
+      "directory": "native-context",
+      "mode": "checkbox",
+      "blocks": [
+        {
+          "id": "characterSystemPrompt",
+          "name": "Character System Prompt",
+          "marker": "system_prompt"
+        },
+        {
+          "id": "worldInfoBefore",
+          "name": "World Info Before",
+          "marker": "world_info_before"
+        },
+        {
+          "id": "databank",
+          "name": "Character Fidelity",
+          "marker": null,
+          "source": "src/loom/native-context/character-fidelity.md"
+        },
+        {
+          "id": "worldInfoAfter",
+          "name": "World Info After",
+          "marker": "world_info_after"
+        },
+        {
+          "id": "dialogueExamples",
+          "name": "Dialogue Examples",
+          "marker": "dialogue_examples"
+        },
+        {
+          "id": "chatHistory",
+          "name": "Chat History",
+          "marker": "chat_history"
+        },
+        {
+          "id": "postHistoryInstructions",
+          "name": "Post-History Instructions",
+          "marker": "post_history_instructions"
+        }
+      ]
+    }
   ],
   "samplerOverrides": {
     "enabled": false,
