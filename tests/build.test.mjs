@@ -7,11 +7,12 @@ import { root, readJson, compile } from '../scripts/build.mjs';
 import { validate, validateLoom, validateFoundation, CONTEXT_MACROS, macrosOf } from '../scripts/validate.mjs';
 
 const CF = fs.readFileSync(path.join(root, 'src/loom/native-context/character-fidelity.md'), 'utf8');
-const IDS = ['nativeContext', 'characterSystemPrompt', 'worldInfoBefore', 'databank', 'worldInfoAfter', 'dialogueExamples', 'chatHistory', 'postHistoryInstructions'];
-const MARKERS = ['category', 'system_prompt', 'world_info_before', null, 'world_info_after', 'dialogue_examples', 'chat_history', 'post_history_instructions'];
+const AGENCY = fs.readFileSync(path.join(root, 'src/loom/core/agency.md'), 'utf8');
+const IDS = ['core', 'agency', 'nativeContext', 'characterSystemPrompt', 'worldInfoBefore', 'databank', 'worldInfoAfter', 'dialogueExamples', 'chatHistory', 'postHistoryInstructions'];
+const MARKERS = ['category', null, 'category', 'system_prompt', 'world_info_before', null, 'world_info_after', 'dialogue_examples', 'chat_history', 'post_history_instructions'];
 
 test('committed artifacts are current and schema-valid', () => {
-  assert.deepEqual(validate(), { blocks: 8, regex: 0 });
+  assert.deepEqual(validate(), { blocks: 10, regex: 0 });
 });
 
 test('identity, version and branding are stable and manifest-driven', () => {
@@ -28,7 +29,8 @@ test('Native Context: one checkbox category, six empty locked markers, one autho
   const { loom, regex } = compile();
   assert.deepEqual(loom.blocks.map(b => b.id), IDS);
   assert.deepEqual(loom.blocks.map(b => b.marker), MARKERS);
-  const [category, ...members] = loom.blocks;
+  const [core, agency, category, ...members] = loom.blocks;
+  assert.deepEqual([core.name, core.marker, core.categoryMode, core.content, core.group, core.enabled, core.isLocked], ['Core', 'category', 'checkbox', '', null, true, false]);
   assert.deepEqual([category.name, category.categoryMode, category.content, category.group, category.isLocked], ['Native Context', 'checkbox', '', null, false]);
   assert.ok(members.every(b => b.group === 'nativeContext' && b.enabled && b.role === 'system' && b.depth === 0));
   const markers = members.filter(b => b.marker);
@@ -38,6 +40,14 @@ test('Native Context: one checkbox category, six empty locked markers, one autho
   const databank = members.find(b => b.id === 'databank');
   assert.deepEqual([databank.name, databank.content, databank.isLocked, databank.position], ['Character Fidelity', CF, false, 'pre_history']);
   assert.deepEqual(regex.scripts, []);
+});
+
+test('Core: Agency is an authored, unmarked, enabled system block in pre-history, verbatim from its file', () => {
+  const { loom } = compile();
+  const a = loom.blocks.find(b => b.id === 'agency');
+  assert.deepEqual([a.name, a.marker, a.group, a.role, a.position, a.depth, a.enabled, a.isLocked, a.content], ['Agency', null, 'core', 'system', 'pre_history', 0, true, false, AGENCY]);
+  assert.deepEqual(macrosOf(AGENCY).sort(), ['trim', 'user', 'user']);
+  assert.deepEqual(readJson('manifest.json').categories.map(c => c.id), ['core', 'nativeContext']);
 });
 
 test('ten native context sources: no separate persona/description/personality/scenario markers', () => {
@@ -50,9 +60,9 @@ test('ten native context sources: no separate persona/description/personality/sc
   assert.ok(!used.some(x => /^(databank|databankraw|memories|wi_?marker)$/i.test(x)), 'no retrieval macros');
 });
 
-test('only the Character Fidelity block carries authored text; no variables or adaptive logic', () => {
+test('only Agency and Character Fidelity carry authored text; no variables or adaptive logic', () => {
   const { loom } = compile();
-  assert.deepEqual(loom.blocks.filter(b => b.content !== '').map(b => b.id), ['databank']);
+  assert.deepEqual(loom.blocks.filter(b => b.content !== '').map(b => b.id), ['agency', 'databank']);
   assert.ok(loom.blocks.every(b => !b.variables && !b.placementBinding && !b.characterTagTrigger));
   assert.deepEqual(loom.promptVariables, {});
 });
@@ -90,12 +100,15 @@ test('schema validation rejects malformed artifacts', () => {
 test('foundation validation rejects architecture drift', () => {
   const bad = fn => { const c = compile(); fn(c.loom, c.regex); assert.throws(() => validateFoundation(c.loom, c.regex)); };
   bad(l => { l.blocks.pop(); });
-  bad(l => { [l.blocks[1], l.blocks[2]] = [l.blocks[2], l.blocks[1]]; });
-  bad(l => { l.blocks[1].content = 'text'; });
-  bad(l => { l.blocks[1].isLocked = false; });
-  bad(l => { l.blocks[2].enabled = false; });
-  bad(l => { l.blocks[7].position = 'pre_history'; });
-  bad(l => { l.blocks[0].categoryMode = 'radio'; });
+  bad(l => { [l.blocks[3], l.blocks[4]] = [l.blocks[4], l.blocks[3]]; });
+  bad(l => { l.blocks[3].content = 'text'; });
+  bad(l => { l.blocks[3].isLocked = false; });
+  bad(l => { l.blocks[4].enabled = false; });
+  bad(l => { l.blocks[9].position = 'pre_history'; });
+  bad(l => { l.blocks[2].categoryMode = 'radio'; });
+  bad(l => { l.blocks[2].name = 'Context'; });
+  bad(l => { l.blocks.splice(2, 1); });
+  bad(l => { l.blocks.unshift(l.blocks.splice(1, 1)[0]); });
   bad(l => { l.samplerOverrides.enabled = true; });
   bad((l, r) => { r.scripts.push({}); });
 });
@@ -123,11 +136,11 @@ test('manifest source resolves to the committed Markdown file byte-for-byte', ()
   assert.equal(raw, CF);
   assert.ok(!fs.existsSync(path.join(root, 'src/loom/native-context/databank.md')));
   assert.equal(compile().loom.blocks.find(b => b.id === 'databank').content, raw);
-  assert.equal(readJson('manifest.json').categories[0].blocks.find(b => b.id === 'databank').content, undefined);
+  assert.equal(readJson('manifest.json').categories.find(c => c.id === 'nativeContext').blocks.find(b => b.id === 'databank').content, undefined);
 });
 
 test('multiple categories and files compile verbatim in manifest order', () => {
-  const text = 'Line {{user}}  \r\n\n\n\tindented {{#if x}}y{{/if}} é \n';
+  const text = 'Line {{user}}  \n\n\n\tindented {{#if x}}y{{/if}} é \n';
   const f = fixture({ 'src/loom/zeta/b.md': text, 'src/loom/alpha/a.md': 'A', 'src/loom/alpha/c.md': 'C' }, [
     cat('catZ', 'zeta', [blk('b', 'src/loom/zeta/b.md')]),
     cat('catA', 'alpha', [blk('c', 'src/loom/alpha/c.md'), { id: 'm', name: 'M', marker: 'chat_history' }, blk('a', 'src/loom/alpha/a.md')]),
@@ -151,6 +164,9 @@ test('source validation rejects bad declarations', () => {
   rejects(ok, [cat('c', 'a', [blk('x', path.resolve(os.tmpdir(), 'x.md'))])], /relative|inside/);
   rejects(ok, [cat('c', 'a', [blk('x', 'src\\loom\\a\\x.md')])], /relative/);
   rejects(ok, [cat('c', 'a', [blk('x', 'src/loom/b/y.md')])], /inside/);
+  rejects({ ...ok, 'src/loom/a/crlf.md': 'a\r\nb\r\n' }, [cat('c', 'a', [blk('x', 'src/loom/a/crlf.md')])], /CR/);
+  rejects({ ...ok, 'src/loom/a/cr.md': 'a\rb' }, [cat('c', 'a', [blk('x', 'src/loom/a/cr.md')])], /CR/);
+  rejects({ ...ok, 'src/loom/a/mixed.md': 'a\nb\r\nc' }, [cat('c', 'a', [blk('x', 'src/loom/a/mixed.md')])], /CR/);
   rejects(ok, [cat('c', 'a', [blk('x', 'src/loom/a/x.md', { content: 'x' })])], /either content or source/);
   rejects(ok, [cat('c', 'a', [{ id: 'm', name: 'M', marker: 'chat_history', source: 'src/loom/a/x.md' }])], /markers carry no/);
   rejects(ok, [cat('c', '../a', [])], /invalid directory/);
@@ -160,19 +176,48 @@ test('source validation rejects bad declarations', () => {
   rejects(ok, [cat('c', 'a', []), cat('c', 'b', [])], /duplicate/);
 });
 
-test('artifact is equivalent to the pre-refactor inline-content compile', () => {
+test('inline content compiles identically to an external source', () => {
   const inline = readJson('manifest.json');
-  const databank = inline.categories[0].blocks.find(b => b.id === 'databank');
-  delete databank.source; databank.content = CF;
+  for (const b of inline.categories.flatMap(c => c.blocks).filter(x => x.source)) {
+    b.content = fs.readFileSync(path.join(root, b.source), 'utf8'); delete b.source;
+  }
   const f = fixture({}, inline.categories);
   try { assert.equal(JSON.stringify(compile(f.m, f.dir)), JSON.stringify(compile())); } finally { f.done(); }
 });
 
 test('foundation validation enforces each context macro exactly once and an allowed macro set', () => {
-  const bad = edit => { const c = compile(); c.loom.blocks[3].content = edit(c.loom.blocks[3].content); assert.throws(() => validateFoundation(c.loom, c.regex)); };
+  const bad = edit => { const c = compile(); const cf = c.loom.blocks.find(b => b.id === 'databank'); cf.content = edit(cf.content); assert.throws(() => validateFoundation(c.loom, c.regex)); };
   bad(t => t.replace('{{persona}}', ''));
   bad(t => t + '{{scenario}}');
   bad(t => t + '{{databank}}');
   bad(t => t + '{{setvar::x::1}}');
   bad(() => '   ');
+});
+
+test('additional authored blocks are accepted but cannot weaken native context safeguards', () => {
+  const ok = fn => { const c = compile(); fn(c.loom); validateFoundation(c.loom, c.regex); };
+  const bad = fn => { const c = compile(); fn(c.loom); assert.throws(() => validateFoundation(c.loom, c.regex)); };
+  const extra = (loom, over = {}) => loom.blocks.splice(2, 0, { ...loom.blocks[1], id: 'extra', name: 'Extra', content: 'Text {{user}}{{trim}}', ...over });
+  ok(l => extra(l));
+  ok(l => extra(l, { enabled: false, role: 'user', position: 'post_history' }));
+  bad(l => extra(l, { content: 'Text {{persona}}' }));
+  bad(l => extra(l, { content: 'Text {{scenario}}' }));
+  bad(l => extra(l, { content: 'Text {{databank}}' }));
+  bad(l => extra(l, { content: 'Text {{getvar::x}}' }));
+  bad(l => extra(l, { content: '' }));
+  bad(l => extra(l, { marker: 'chat_history', content: '' }));
+  bad(l => extra(l, { group: 'nativeContext' }));
+  bad(l => { l.blocks[1].content += '{{description}}'; });
+  bad(l => { l.blocks[1].marker = 'scenario'; l.blocks[1].content = ''; });
+  bad(l => { l.blocks[0].name = 'Native Context'; });
+});
+
+test('LF-only convention: committed prompt sources have no CR and Git enforces LF for them', () => {
+  const dir = path.join(root, 'src/loom');
+  const files = fs.readdirSync(dir, { recursive: true }).filter(f => f.endsWith('.md'));
+  assert.ok(files.includes(path.join('core', 'agency.md')) && files.includes(path.join('native-context', 'character-fidelity.md')));
+  for (const f of files) assert.ok(!fs.readFileSync(path.join(dir, f), 'utf8').includes('\r'), f);
+  const rules = fs.readFileSync(path.join(root, '.gitattributes'), 'utf8').split(/\r?\n/).map(l => l.trim());
+  assert.ok(rules.includes('src/loom/**/*.md text eol=lf'));
+  assert.ok(rules.includes('base/** -text'));
 });

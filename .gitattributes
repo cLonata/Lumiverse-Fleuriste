@@ -1,2 +1,2 @@
 base/** -text
-src/** -text
+src/loom/**/*.md text eol=lf

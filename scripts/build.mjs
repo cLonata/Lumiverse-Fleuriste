@@ -23,7 +23,8 @@ const nativeBlock = ({ id, name, content = '', marker = null, group = null, cate
 // A category is an empty native `category` marker whose `directory` is a folder under
 // src/loom/. Its members follow it in prompt order and reference it through `group`. A member
 // is either a native marker (no authored content) or a regular block whose `source` is a
-// Markdown file in that folder; the file is read verbatim as UTF-8, never parsed or trimmed.
+// Markdown file in that folder; the file is read verbatim as UTF-8, never parsed, trimmed or normalized.
+// CR characters are rejected (LF-only convention) instead of being silently converted.
 const SOURCE_ROOT = 'src/loom';
 
 function readSource(rootDir, directory, b) {
@@ -33,7 +34,9 @@ function readSource(rootDir, directory, b) {
   assert.ok(typeof b.source === 'string' && b.source.endsWith('.md') && !b.source.includes('\\') && !path.isAbsolute(b.source), `${where}: source must be a relative .md path`);
   assert.ok(file.startsWith(base + path.sep), `${where}: source must be inside ${SOURCE_ROOT}/${directory}/`);
   assert.ok(fs.existsSync(file) && fs.statSync(file).isFile(), `${where}: missing source file ${b.source}`);
-  return fs.readFileSync(file, 'utf8');
+  const text = fs.readFileSync(file, 'utf8');
+  assert.ok(!text.includes(String.fromCharCode(13)), `${where}: ${b.source} contains CR; prompt sources must use LF line endings`);
+  return text;
 }
 
 function flatten(categories, rootDir) {

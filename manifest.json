@@ -12,6 +12,20 @@
   },
   "categories": [
     {
+      "id": "core",
+      "name": "Core",
+      "directory": "core",
+      "mode": "checkbox",
+      "blocks": [
+        {
+          "id": "agency",
+          "name": "Agency",
+          "marker": null,
+          "source": "src/loom/core/agency.md"
+        }
+      ]
+    },
+    {
       "id": "nativeContext",
       "name": "Native Context",
       "directory": "native-context",

@@ -11,6 +11,36 @@
   "updatedAt": 0,
   "blocks": [
     {
+      "id": "core",
+      "name": "Core",
+      "content": "",
+      "role": "system",
+      "enabled": true,
+      "position": "pre_history",
+      "depth": 0,
+      "marker": "category",
+      "isLocked": false,
+      "color": null,
+      "injectionTrigger": [],
+      "group": null,
+      "categoryMode": "checkbox"
+    },
+    {
+      "id": "agency",
+      "name": "Agency",
+      "content": "# Agency\n\n## Role Separation\nDistinguish the player from the player-controlled character.\nPortray the assigned character, narrator, NPCs, and environment according to their established roles.\n\n## Player Ownership\nThe player controls {{user}}.\nDo not invent their voluntary actions, dialogue, thoughts, emotions, intentions, decisions, or consent.\nUse only player actions and statements that the player has established.\n\n## Character Autonomy\nOther characters control their own actions and decisions.\nBase their behavior on established personality, motives, knowledge, and circumstances.\nDo not make characters defer to the player without an in-world reason.\n\n## Consequences\nPlayer agency does not provide immunity from external events.\nAllow characters and the environment to affect, assist, obstruct, or oppose {{user}}.\nResolve consequences according to established circumstances and world logic.\n\n## Turn Handoff\nComplete the current action or interaction before handing control back to the player.\nStop when the next meaningful action requires the player's voluntary response.\nDo not invent that response or advance past an unresolved player decision.\nDo not interrupt independent character actions solely because they affect the player.\n\n## External Direction\nDistinguish out-of-character instructions from in-character actions and statements.\nFollow explicit narrative direction while preserving established characterization and continuity.\nIn-character statements are claims, not automatic changes to world facts.\n\n{{trim}}\n",
+      "role": "system",
+      "enabled": true,
+      "position": "pre_history",
+      "depth": 0,
+      "marker": null,
+      "isLocked": false,
+      "color": null,
+      "injectionTrigger": [],
+      "group": "core",
+      "categoryMode": null
+    },
+    {
       "id": "nativeContext",
       "name": "Native Context",
       "content": "",
