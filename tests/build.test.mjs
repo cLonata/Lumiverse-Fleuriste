@@ -9,11 +9,12 @@ import { validate, validateLoom, validateFoundation, CONTEXT_MACROS, macrosOf } 
 const CF = fs.readFileSync(path.join(root, 'src/loom/native-context/character-fidelity.md'), 'utf8');
 const AGENCY = fs.readFileSync(path.join(root, 'src/loom/core/agency.md'), 'utf8');
 const WORLD = fs.readFileSync(path.join(root, 'src/loom/core/world-simulation.md'), 'utf8');
-const IDS = ['core', 'agency', 'worldSimulation', 'nativeContext', 'characterSystemPrompt', 'worldInfoBefore', 'databank', 'worldInfoAfter', 'dialogueExamples', 'chatHistory', 'postHistoryInstructions'];
-const MARKERS = ['category', null, null, 'category', 'system_prompt', 'world_info_before', null, 'world_info_after', 'dialogue_examples', 'chat_history', 'post_history_instructions'];
+const KNOWLEDGE = fs.readFileSync(path.join(root, 'src/loom/core/knowledge-boundaries.md'), 'utf8');
+const IDS = ['core', 'agency', 'worldSimulation', 'knowledgeBoundaries', 'nativeContext', 'characterSystemPrompt', 'worldInfoBefore', 'databank', 'worldInfoAfter', 'dialogueExamples', 'chatHistory', 'postHistoryInstructions'];
+const MARKERS = ['category', null, null, null, 'category', 'system_prompt', 'world_info_before', null, 'world_info_after', 'dialogue_examples', 'chat_history', 'post_history_instructions'];
 
 test('committed artifacts are current and schema-valid', () => {
-  assert.deepEqual(validate(), { blocks: 11, regex: 0 });
+  assert.deepEqual(validate(), { blocks: 12, regex: 0 });
 });
 
 test('identity, version and branding are stable and manifest-driven', () => {
@@ -30,7 +31,7 @@ test('Native Context: one checkbox category, six empty locked markers, one autho
   const { loom, regex } = compile();
   assert.deepEqual(loom.blocks.map(b => b.id), IDS);
   assert.deepEqual(loom.blocks.map(b => b.marker), MARKERS);
-  const [core, agency, worldSimulation, category, ...members] = loom.blocks;
+  const core = loom.blocks[0], i = loom.blocks.findIndex(b => b.id === 'nativeContext'), category = loom.blocks[i], members = loom.blocks.slice(i + 1);
   assert.deepEqual([core.name, core.marker, core.categoryMode, core.content, core.group, core.enabled, core.isLocked], ['Core', 'category', 'checkbox', '', null, true, false]);
   assert.deepEqual([category.name, category.categoryMode, category.content, category.group, category.isLocked], ['Native Context', 'checkbox', '', null, false]);
   assert.ok(members.every(b => b.group === 'nativeContext' && b.enabled && b.role === 'system' && b.depth === 0));
@@ -43,15 +44,17 @@ test('Native Context: one checkbox category, six empty locked markers, one autho
   assert.deepEqual(regex.scripts, []);
 });
 
-test('Core: Agency then World Simulation are authored, unmarked, enabled system blocks in pre-history, verbatim from their files', () => {
+test('Core: Agency, World Simulation then Knowledge Boundaries are authored, unmarked, enabled system blocks in pre-history, verbatim from their files', () => {
   const { loom } = compile();
-  for (const [id, name, text] of [['agency', 'Agency', AGENCY], ['worldSimulation', 'World Simulation', WORLD]]) {
+  for (const [id, name, text] of [['agency', 'Agency', AGENCY], ['worldSimulation', 'World Simulation', WORLD], ['knowledgeBoundaries', 'Knowledge Boundaries', KNOWLEDGE]]) {
     const a = loom.blocks.find(b => b.id === id);
     assert.deepEqual([a.name, a.marker, a.group, a.role, a.position, a.depth, a.enabled, a.isLocked, a.content], [name, null, 'core', 'system', 'pre_history', 0, true, false, text]);
   }
-  assert.deepEqual(loom.blocks.slice(0, 3).map(b => b.id), ['core', 'agency', 'worldSimulation']);
-  assert.deepEqual(macrosOf(AGENCY).sort(), ['trim', 'user', 'user']);
-  assert.deepEqual(macrosOf(WORLD).sort(), ['trim', 'user', 'user']);
+  assert.deepEqual(loom.blocks.slice(0, 4).map(b => b.id), ['core', 'agency', 'worldSimulation', 'knowledgeBoundaries']);
+  assert.deepEqual([...new Set(macrosOf(AGENCY))].sort(), ['trim', 'user']);
+  assert.deepEqual([...new Set(macrosOf(WORLD))].sort(), ['trim', 'user']);
+  assert.deepEqual(macrosOf(KNOWLEDGE), ['trim']);
+  for (const t of [AGENCY, WORLD, KNOWLEDGE]) assert.equal(macrosOf(t).filter(x => x === 'trim').length, 1);
   assert.deepEqual(readJson('manifest.json').categories.map(c => c.id), ['core', 'nativeContext']);
 });
 
@@ -65,9 +68,9 @@ test('ten native context sources: no separate persona/description/personality/sc
   assert.ok(!used.some(x => /^(databank|databankraw|memories|wi_?marker)$/i.test(x)), 'no retrieval macros');
 });
 
-test('only Agency, World Simulation and Character Fidelity carry authored text; no variables or adaptive logic', () => {
+test('only the Core blocks and Character Fidelity carry authored text; no variables or adaptive logic', () => {
   const { loom } = compile();
-  assert.deepEqual(loom.blocks.filter(b => b.content !== '').map(b => b.id), ['agency', 'worldSimulation', 'databank']);
+  assert.deepEqual(loom.blocks.filter(b => b.content !== '').map(b => b.id), ['agency', 'worldSimulation', 'knowledgeBoundaries', 'databank']);
   assert.ok(loom.blocks.every(b => !b.variables && !b.placementBinding && !b.characterTagTrigger));
   assert.deepEqual(loom.promptVariables, {});
 });
@@ -105,14 +108,15 @@ test('schema validation rejects malformed artifacts', () => {
 test('foundation validation rejects architecture drift', () => {
   const bad = fn => { const c = compile(); fn(c.loom, c.regex); assert.throws(() => validateFoundation(c.loom, c.regex)); };
   bad(l => { l.blocks.pop(); });
-  bad(l => { [l.blocks[4], l.blocks[5]] = [l.blocks[5], l.blocks[4]]; });
-  bad(l => { l.blocks[4].content = 'text'; });
-  bad(l => { l.blocks[4].isLocked = false; });
-  bad(l => { l.blocks[5].enabled = false; });
-  bad(l => { l.blocks[10].position = 'pre_history'; });
-  bad(l => { l.blocks[3].categoryMode = 'radio'; });
-  bad(l => { l.blocks[3].name = 'Context'; });
-  bad(l => { l.blocks.splice(3, 1); });
+  const at = (l, id) => l.blocks.findIndex(b => b.id === id);
+  bad(l => { const a = at(l, 'characterSystemPrompt'), b = at(l, 'worldInfoBefore'); [l.blocks[a], l.blocks[b]] = [l.blocks[b], l.blocks[a]]; });
+  bad(l => { l.blocks[at(l, 'characterSystemPrompt')].content = 'text'; });
+  bad(l => { l.blocks[at(l, 'characterSystemPrompt')].isLocked = false; });
+  bad(l => { l.blocks[at(l, 'worldInfoBefore')].enabled = false; });
+  bad(l => { l.blocks[at(l, 'postHistoryInstructions')].position = 'pre_history'; });
+  bad(l => { l.blocks[at(l, 'nativeContext')].categoryMode = 'radio'; });
+  bad(l => { l.blocks[at(l, 'nativeContext')].name = 'Context'; });
+  bad(l => { l.blocks.splice(at(l, 'nativeContext'), 1); });
   bad(l => { l.blocks.unshift(l.blocks.splice(1, 1)[0]); });
   bad(l => { l.samplerOverrides.enabled = true; });
   bad((l, r) => { r.scripts.push({}); });
@@ -214,6 +218,7 @@ test('additional authored blocks are accepted but cannot weaken native context s
   bad(l => extra(l, { group: 'nativeContext' }));
   bad(l => { l.blocks[1].content += '{{description}}'; });
   bad(l => { l.blocks[2].content += '{{persona}}'; });
+  bad(l => { l.blocks[3].content += '{{scenario}}'; });
   bad(l => { l.blocks[1].marker = 'scenario'; l.blocks[1].content = ''; });
   bad(l => { l.blocks[0].name = 'Native Context'; });
 });

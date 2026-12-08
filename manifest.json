@@ -28,6 +28,12 @@
           "name": "World Simulation",
           "marker": null,
           "source": "src/loom/core/world-simulation.md"
+        },
+        {
+          "id": "knowledgeBoundaries",
+          "name": "Knowledge Boundaries",
+          "marker": null,
+          "source": "src/loom/core/knowledge-boundaries.md"
         }
       ]
     },

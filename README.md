@@ -1,6 +1,6 @@
 # Fleuriste
 
-A Lumiverse-native Loom preset, version 0.1.0. Two categories: **Core** (authored **Agency** and **World Simulation** blocks) and **Native Context** (six host-context markers and the authored **Character Fidelity** block). No other authored instructions and no regex scripts. Branch `base` holds this model-agnostic foundation; derive new presets from it (see [architecture](docs/architecture.md#reusable-foundation)).
+A Lumiverse-native Loom preset, version 0.1.0. Two categories: **Core** (authored **Agency**, **World Simulation** and **Knowledge Boundaries** blocks) and **Native Context** (six host-context markers and the authored **Character Fidelity** block). No other authored instructions and no regex scripts. Branch `base` holds this model-agnostic foundation; derive new presets from it (see [architecture](docs/architecture.md#reusable-foundation)).
 
 ## Layout
 
