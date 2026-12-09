@@ -34,6 +34,12 @@
           "name": "Knowledge Boundaries",
           "marker": null,
           "source": "src/loom/core/knowledge-boundaries.md"
+        },
+        {
+          "id": "characterPsychology",
+          "name": "Character Psychology",
+          "marker": null,
+          "source": "src/loom/core/character-psychology.md"
         }
       ]
     },

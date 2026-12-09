@@ -8,7 +8,7 @@ The artifact follows Lumiverse's native `PromptBlock` / preset schema v1 (`src/t
 
 ## Admission (D-06, approved)
 
-Every block needs a distinct justified responsibility, explicit dependencies, a considered token cost and no redundancy; each requires individual approval. Inherited mechanisms are not entitled to inclusion. The Core category with Agency, World Simulation and Knowledge Boundaries, and the Native Context category with its seven blocks, are approved; no narrative, variable or runtime systems are.
+Every block needs a distinct justified responsibility, explicit dependencies, a considered token cost and no redundancy; each requires individual approval. Inherited mechanisms are not entitled to inclusion. The Core category with Agency, World Simulation, Knowledge Boundaries and Character Psychology, and the Native Context category with its seven blocks, are approved; no narrative, variable or runtime systems are.
 
 ## Settings
 
@@ -30,7 +30,7 @@ Source-checked against Lumiverse (`fix/inline-comment-lexer`, read-only): the ma
 
 ## Prompt writing conventions
 
-Authored blocks outside Native Context (currently Core: Agency, World Simulation and Knowledge Boundaries, `src/loom/core/*.md`) are validated separately: marker-less, non-empty, same category as declared, and limited to `{{user}}`, `{{char}}` and `{{trim}}`. They may not use the four context macros (that would inject card context twice), `{{databank}}`, memory or variable macros, or add structural markers; the Native Context checks are unchanged. Core precedes Native Context in the manifest so the listed order is the effective order. Branch `base` stays free of Core; Agency lives on `staging`.
+Authored blocks outside Native Context (currently Core: Agency, World Simulation, Knowledge Boundaries and Character Psychology, `src/loom/core/*.md`) are validated separately: marker-less, non-empty, same category as declared, and limited to `{{user}}`, `{{char}}` and `{{trim}}`. They may not use the four context macros (that would inject card context twice), `{{databank}}`, memory or variable macros, or add structural markers; the Native Context checks are unchanged. Core precedes Native Context in the manifest so the listed order is the effective order. Branch `base` stays free of Core; Agency lives on `staging`.
 
 Authored files follow a Simplified Technical English style (interpretation of "STE"; confirm if another is meant): `#` section headings, `##` subsections, one short imperative instruction per line, plain consistent vocabulary, no filler and no XML wrappers. Context injectors (`{{persona}}` etc.) sit in labeled sections ahead of the instructions that interpret them, so retrieval and instruction stay separable within one block. The author's Markdown is authoritative: tooling never rewrites, trims or reformats it, so content reaches the artifact exactly as saved. Sources are LF-only: Git enforces LF checkout, and the compiler fails on CR (CRLF or lone CR), so an editor's CRLF default must be switched to LF for these files.
 

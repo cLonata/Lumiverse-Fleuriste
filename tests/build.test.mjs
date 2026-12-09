@@ -10,11 +10,12 @@ const CF = fs.readFileSync(path.join(root, 'src/loom/native-context/character-fi
 const AGENCY = fs.readFileSync(path.join(root, 'src/loom/core/agency.md'), 'utf8');
 const WORLD = fs.readFileSync(path.join(root, 'src/loom/core/world-simulation.md'), 'utf8');
 const KNOWLEDGE = fs.readFileSync(path.join(root, 'src/loom/core/knowledge-boundaries.md'), 'utf8');
-const IDS = ['core', 'agency', 'worldSimulation', 'knowledgeBoundaries', 'nativeContext', 'characterSystemPrompt', 'worldInfoBefore', 'databank', 'worldInfoAfter', 'dialogueExamples', 'chatHistory', 'postHistoryInstructions'];
-const MARKERS = ['category', null, null, null, 'category', 'system_prompt', 'world_info_before', null, 'world_info_after', 'dialogue_examples', 'chat_history', 'post_history_instructions'];
+const PSYCHOLOGY = fs.readFileSync(path.join(root, 'src/loom/core/character-psychology.md'), 'utf8');
+const IDS = ['core', 'agency', 'worldSimulation', 'knowledgeBoundaries', 'characterPsychology', 'nativeContext', 'characterSystemPrompt', 'worldInfoBefore', 'databank', 'worldInfoAfter', 'dialogueExamples', 'chatHistory', 'postHistoryInstructions'];
+const MARKERS = ['category', null, null, null, null, 'category', 'system_prompt', 'world_info_before', null, 'world_info_after', 'dialogue_examples', 'chat_history', 'post_history_instructions'];
 
 test('committed artifacts are current and schema-valid', () => {
-  assert.deepEqual(validate(), { blocks: 12, regex: 0 });
+  assert.deepEqual(validate(), { blocks: 13, regex: 0 });
 });
 
 test('identity, version and branding are stable and manifest-driven', () => {
@@ -44,17 +45,18 @@ test('Native Context: one checkbox category, six empty locked markers, one autho
   assert.deepEqual(regex.scripts, []);
 });
 
-test('Core: Agency, World Simulation then Knowledge Boundaries are authored, unmarked, enabled system blocks in pre-history, verbatim from their files', () => {
+test('Core: Agency, World Simulation, Knowledge Boundaries then Character Psychology are authored, unmarked, enabled system blocks in pre-history, verbatim from their files', () => {
   const { loom } = compile();
-  for (const [id, name, text] of [['agency', 'Agency', AGENCY], ['worldSimulation', 'World Simulation', WORLD], ['knowledgeBoundaries', 'Knowledge Boundaries', KNOWLEDGE]]) {
+  for (const [id, name, text] of [['agency', 'Agency', AGENCY], ['worldSimulation', 'World Simulation', WORLD], ['knowledgeBoundaries', 'Knowledge Boundaries', KNOWLEDGE], ['characterPsychology', 'Character Psychology', PSYCHOLOGY]]) {
     const a = loom.blocks.find(b => b.id === id);
     assert.deepEqual([a.name, a.marker, a.group, a.role, a.position, a.depth, a.enabled, a.isLocked, a.content], [name, null, 'core', 'system', 'pre_history', 0, true, false, text]);
   }
-  assert.deepEqual(loom.blocks.slice(0, 4).map(b => b.id), ['core', 'agency', 'worldSimulation', 'knowledgeBoundaries']);
+  assert.deepEqual(loom.blocks.slice(0, 5).map(b => b.id), ['core', 'agency', 'worldSimulation', 'knowledgeBoundaries', 'characterPsychology']);
   assert.deepEqual([...new Set(macrosOf(AGENCY))].sort(), ['trim', 'user']);
   assert.deepEqual([...new Set(macrosOf(WORLD))].sort(), ['trim', 'user']);
   assert.deepEqual(macrosOf(KNOWLEDGE), ['trim']);
-  for (const t of [AGENCY, WORLD, KNOWLEDGE]) assert.equal(macrosOf(t).filter(x => x === 'trim').length, 1);
+  assert.deepEqual(macrosOf(PSYCHOLOGY), ['trim']);
+  for (const t of [AGENCY, WORLD, KNOWLEDGE, PSYCHOLOGY]) assert.equal(macrosOf(t).filter(x => x === 'trim').length, 1);
   assert.deepEqual(readJson('manifest.json').categories.map(c => c.id), ['core', 'nativeContext']);
 });
 
@@ -70,7 +72,7 @@ test('ten native context sources: no separate persona/description/personality/sc
 
 test('only the Core blocks and Character Fidelity carry authored text; no variables or adaptive logic', () => {
   const { loom } = compile();
-  assert.deepEqual(loom.blocks.filter(b => b.content !== '').map(b => b.id), ['agency', 'worldSimulation', 'knowledgeBoundaries', 'databank']);
+  assert.deepEqual(loom.blocks.filter(b => b.content !== '').map(b => b.id), ['agency', 'worldSimulation', 'knowledgeBoundaries', 'characterPsychology', 'databank']);
   assert.ok(loom.blocks.every(b => !b.variables && !b.placementBinding && !b.characterTagTrigger));
   assert.deepEqual(loom.promptVariables, {});
 });
